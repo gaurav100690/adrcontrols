@@ -1,1268 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ADR Controls — Intelligent Systems</title>
-
-  <!-- Bootstrap (kept as requested) -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-
-  <!-- AOS for scroll animations -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
-
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-  <!-- Inline styles (red & white theme, modern visuals) -->
-  <link rel="stylesheet" href="./css/brands.css">
-
-  <style>
-    :root{
-      --red: #D32F2F;
-      --red-2: #FF5252;
-      --white: #ffffff;
-      --muted: #6e6e73;
-      --bg: #fff;
-      --glass: rgba(255,255,255,0.75);
-      --card-shadow: 0 18px 50px rgba(16,24,40,0.08);
-      --soft-shadow: 0 8px 28px rgba(16,24,40,0.06);
-      --radius: 14px;
-    }
-
-    /* Base */
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body {
-      margin:0;
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Helvetica Neue";
-      color: #111;
-      background: linear-gradient(180deg,#fff 0%, #fbfbfc 100%);
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-    }
-
-    /* NAV */
-    .navbar {
-      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.9));
-      box-shadow: 0 6px 20px rgba(16,24,40,0.04);
-      border-bottom: 1px solid rgba(0,0,0,0.03);
-      backdrop-filter: blur(6px);
-    }
-    .nav-brand img.logo { height:48px; border-radius:8px; object-fit:cover; }
-    .navbar .nav-link { color:#222 !important; font-weight:600; padding:.6rem .8rem;}
-    .navbar .nav-link.active, .navbar .nav-link:hover{ color: var(--red) !important; }
-    .navbar-toggler { border:none; }
-
-    /* HERO / Carousel */
-    .hero {
-      min-height: calc(100vh - 74px);
-      display:flex;
-      align-items:center;
-      position:relative;
-      overflow:hidden;
-      color:#fff;
-    }
-    .hero::before{
-      content:"";
-      position:absolute; inset:0;
-      background:
-        linear-gradient(135deg, rgba(211,47,47,0.95) 0%, rgba(255,82,82,0.88) 55%),
-        url('./imgs/slide-2.jpg') center/cover no-repeat;
-      mix-blend-mode: multiply;
-      z-index:0;
-      filter: brightness(.9);
-    }
-    .hero-inner { position:relative; z-index:1; padding: 60px 0; }
-    .eyebrow { display:inline-block; background:rgba(255,255,255,0.12); padding:.45rem .9rem; border-radius:999px; font-weight:700; color:#fff; margin-bottom:14px; }
-    .hero h1 {
-      font-family: Montserrat, Inter, sans-serif;
-      font-size: clamp(30px, 5vw, 54px);
-      margin:0 0 16px;
-      font-weight:800;
-      line-height:1.02;
-      text-shadow: 0 8px 30px rgba(0,0,0,0.22);
-    }
-    .hero p.lead { color: rgba(255,255,255,0.92); max-width:820px; margin-bottom:18px; font-size:1.05rem; }
-    .cta-row { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:10px; }
-
-    .btn-hero-primary {
-      background: linear-gradient(90deg, var(--white), rgba(255,255,255,0.94));
-      color: var(--red);
-      border-radius: 999px;
-      padding:.66rem 1.4rem;
-      font-weight:800;
-      box-shadow: 0 14px 40px rgba(0,0,0,0.14);
-      transition: transform .14s ease, box-shadow .14s ease;
-    }
-    .btn-hero-primary:hover { transform: translateY(-5px); box-shadow: 0 24px 60px rgba(0,0,0,0.2); }
-
-    .btn-hero-ghost {
-      background: transparent;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.12);
-      padding:.54rem 1.1rem;
-      border-radius:999px;
-      transition: transform .12s ease, background .12s ease;
-    }
-    .btn-hero-ghost:hover { transform: translateY(-3px); background: rgba(255,255,255,0.06); }
-
-    .hero-cards { margin-top: 22px; display:flex; gap:14px; flex-wrap:wrap; }
-    .hero-card { background: rgba(255,255,255,0.06); border-radius:12px; padding:12px 14px; min-width:160px; box-shadow: inset 0 -2px 8px rgba(0,0,0,0.06); }
-
-    /* CONTENT SECTIONS */
-    section { padding:56px 0; }
-    .section-title { font-weight:800; margin-bottom:14px; color:var(--red); }
-
-    /* WHY / FEATURES CARDS */
-    .features-grid { display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; }
-    .feature {
-      border-radius:12px; padding:18px; background:#fff; box-shadow: var(--soft-shadow); border:1px solid rgba(0,0,0,0.04);
-      transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease;
-    }
-    .feature:hover { transform: translateY(-10px); box-shadow: var(--card-shadow); }
-    .feature .icon { width:56px; height:56px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; color:var(--red); background: linear-gradient(180deg, rgba(211,47,47,0.06), rgba(255,82,82,0.02)); margin-right:12px; }
-
-    /* SERVICES */
-    .services-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; }
-    .service-card { border-radius:12px; padding:18px; background:#fff; box-shadow:var(--soft-shadow); border:1px solid rgba(0,0,0,0.04); transition: transform .18s ease; }
-    .service-card:hover { transform: translateY(-8px); box-shadow: 0 26px 60px rgba(16,24,40,0.06); }
-
-    /* ASSOCIATED BRANDS - EXACT STRUCTURE PRESERVED (but styled) */
-    /* We'll keep your HTML for the brands — style below */
-    .slider-container { display:flex; gap:8px; align-items:center; }
-    .brand { width:120px; height:72px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:#fff; border:1px solid rgba(0,0,0,0.06); transition: transform .22s ease, box-shadow .22s ease, border-color .18s ease; }
-    .brand:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 18px 40px rgba(16,24,40,0.08); border-color: rgba(211,47,47,0.12); }
-    /* .brand-logo { width:100%; height:100%; background-position:center; background-size:contain; background-repeat:no-repeat; filter:grayscale(1) contrast(.95) opacity(.92); transition: filter .18s ease, transform .18s ease; } */
-    .brand-logo-color { width:100%; height:100%; background-position:center; background-size:contain; background-repeat:no-repeat;}
-    .brand:hover .brand-logo .brand-logo-color{ filter:none; transform:scale(1.02); }
-
-.slider-container {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-  margin: 20px 0;
-}
-
-@media (max-width: 768px) {
-  .slider-container {
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-  }
-}
-
-.slider-track {
-  display: flex;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
-
-.brand {
-  flex: 0 0 auto;
-  width: 160px;
-  height: 100px;
-  margin-right: 32px;
-  border-radius: 12px;
-  background: #fff;
-  border: 2px solid rgba(0,0,0,0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  box-sizing: border-box;
-
-  /* reserve baseline so hover doesn’t crunch */
-  transform: translateY(0) scale(1);
-  transition: transform .22s ease, box-shadow .22s ease, border-color .18s ease;
-  will-change: transform;
-}
-
-.brand:hover {
-  transform: translateY(-8px) scale(1.05);
-  border-color: rgba(211,47,47,0.22);
-  box-shadow: 0 18px 40px rgba(16,24,40,0.08),
-              0 0 10px rgba(211,47,47,0.35); /* 🔥 subtle glow */
-  z-index: 5;
-}
-
-.brand-logo {
-  width: 100%;
-  height: 100%;
-  background-position: center;
-  background-size: contain;
-  background-repeat: no-repeat;
-  filter: grayscale(1) contrast(.95) opacity(.92);
-  transition: filter .18s ease, transform .18s ease;
-}
-
-.brand:hover .brand-logo {
-  filter: grayscale(0) contrast(1.05) opacity(1);
-  transform: scale(1.05);
-}
-
-/* Animations */
-.scroll-left {
-  animation: scroll-left 35s linear infinite;
-}
-.scroll-right {
-  animation: scroll-right 35s linear infinite;
-}
-
-@keyframes scroll-left {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@keyframes scroll-right {
-  from { transform: translateX(-50%); }
-  to   { transform: translateX(0); }
-}
-
-    /* FASTEST PARTNER / COUNTERS */
-    .fastest-partner-container { border-radius:12px; overflow:hidden; position:relative; background-image: url('./imgs/h1-bg.png'); background-size:cover; background-position:center; padding:28px; box-shadow: var(--soft-shadow); }
-    .fastest-partner-container::after { content:""; position:absolute; inset:0; background: linear-gradient(120deg, rgba(255,255,255,0.28), rgba(255,255,255,0.02)); z-index:0; mix-blend-mode: overlay; }
-    .fastest-stat { font-weight:900; color:var(--red); font-size:1.6rem; }
-
-    /* TESTIMONIALS */
-    .testimonial { background:#fff; border-radius:12px; padding:18px; box-shadow:var(--soft-shadow); border:1px solid rgba(0,0,0,0.04); }
-
-    /* SOCIAL + CONTACT */
-    .social-icons img { height:34px; filter:grayscale(.05) brightness(1.05); transition: transform .14s ease; }
-    .social-icons a:hover img { transform: translateY(-5px); filter:none; }
-
-    /* CTA BANNER */
-    .cta-banner { border-radius:12px; padding:20px; display:flex; align-items:center; justify-content:space-between; gap:16px; background: linear-gradient(90deg, var(--red), var(--red-2)); color:#fff; box-shadow: 0 18px 60px rgba(211,47,47,0.12); }
-
-    /* FOOTER */
-    footer { background: linear-gradient(180deg,#7a0f13,#4a0608); color:#fff; padding:34px 0; }
-    footer a { color: rgba(255,255,255,0.95); text-decoration:none; }
-    footer a:hover { text-decoration:underline; }
-
-    /* small screens */
-    @media (max-width: 992px) {
-      .features-grid { grid-template-columns: repeat(2, 1fr); }
-      .services-grid { grid-template-columns: repeat(1, 1fr); }
-      .hero { min-height: 58vh; }
-    }
-    @media (max-width: 576px) {
-      .features-grid { grid-template-columns: 1fr; }
-      .hero h1 { font-size: clamp(22px, 7vw, 34px); }
-    }
-
-.feature-box {
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  padding: 25px 20px;
-  background: #fff;
-  text-align: center;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  transition: all 0.3s ease;
-  margin-bottom: 30px; /* spacing between rows */
-}
-
-.feature-box:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-}
-
-.icon-circle {
-  width: 100px;        /* same size as old circle */
-  height: 100px;
-  margin: 0 auto 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;   /* keeps proportions */
-}
-
-.work-text{
-  padding: 25px 20px;
-}
-
-
-
-/* make sure this container renders white text; keep your background as-is */
-.trusted-partner .fastest-partner-container {
-  color: #fff;
-}
-
-/* stack stats with consistent spacing */
-.trusted-partner .stats {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;               /* space between rows */
-}
-
-/* each stat: number column + label column */
-.trusted-partner .stat {
-  display: flex;
-  align-items: baseline;
-  justify-content: center; /* centered on mobile ... */
-  gap: 12px;
-}
-
-/* on desktop, left-align */
-@media (min-width: 992px) {
-  .trusted-partner .stat { justify-content: flex-start; }
-}
-/* numbers styling */.trusted-partner .counter {
-  display: inline-block;
-  min-width: 96px;
-  text-align: right;
-  font-weight: 700;  /* reduced from 900 */
-  line-height: 1;
-  font-size: clamp(28px, 3.2vw, 40px);
-}
-
-
-/* add + sign after every counter */
-/* .trusted-partner .counter::after {
-  content: "+";
-  margin-left: 2px;
-} */
-.map-container {
-    height: 400px;
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-}
-
-.ho-address-card {
-    background-image: linear-gradient(to right, white 35%, transparent);
-}
-
-
-
-
-.scroll-container-wrapper {
-  position: relative;
-  overflow: hidden;
-}
-
-.scroll-container {
-  display: flex;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  gap: 20px;
-  padding: 10px;
-}
-
-.scroll-container::-webkit-scrollbar {
-  display: none; /* hide scrollbar */
-}
-
-.feature-box {
-  flex: 0 0 300px;   /* fixed width per box */
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  background: #fff;
-  min-height: 220px;
-}
-
-.scroll-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 10;
-  border: none;
-  background: rgba(0,0,0,0.4);
-  color: #fff;
-  font-size: 28px;
-  padding: 8px 12px;
-  cursor: pointer;
-  border-radius: 50%;
-}
-
-.scroll-btn.left {
-  left: 10px;
-}
-
-.scroll-btn.right {
-  right: 10px;
-}
-
-
-
-  .btn-download {
-    background-color: #D32F2F;
-    color: #fff;
-    border: none;
-  }
-  .btn-download:hover {
-    background-color: #b71c1c; /* darker shade for hover */
-    color: #fff;
-  }
-
-    /* focus accessibility */
-    a:focus, button:focus { outline: 3px solid rgba(211,47,47,0.12); outline-offset: 3px; border-radius:6px; }
-  </style>
-</head>
-
-<body>
-  <!-- NAV -->
-  <nav class="navbar navbar-expand-lg sticky-top">
-    <div class="container">
-      <a class="nav-brand" href="#home" aria-label="ADR Controls home">
-        <img class="logo" src="./imgs/logo.jpeg" alt="ADR Controls logo">
-      </a>
-
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-        aria-controls="#navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
-        <div class="navbar-nav nav-underline">
-          <a class="nav-link active" aria-current="page" href="#home">Home</a>
-          <a class="nav-link" href="#about">About</a>
-          <a class="nav-link" href="#services">Services</a>
-          <a class="nav-link" href="#brands">Brands</a>
-          <a class="nav-link" href="#contact">Contact</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- HERO SECTION -->
-<header id="home" class="hero d-flex align-items-center justify-content-center text-center"
-        style="background:#000; min-height:100vh; overflow:hidden;">
-
-  <!-- Canvas for Particle Text -->
-  <canvas id="particle-text"></canvas>
-
-  <!-- Center Content -->
-  <div class="position-absolute top-50 start-50 translate-middle text-center text-white">
-    <!-- Company Tagline -->
-    <h2 class="tagline fw-bold mb-3">
-      ADR Controls
-    </h2>
-    <p class="subtag fw-semibold">
-      Intelligent Systems • Seamless Control
-    </p>
-  </div>
-</header>
-
-<!-- Styles -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADR Controls — Control | Connect | Protect</title>
+<meta name="claude:search" content="Corporate website of ADR Controls Technologies Pvt Ltd, a Pune-based technology distribution partner for ELV, security, safety and smart building solutions. Browse brands, solutions, the 8-step project process, project references across India, and chat with an assistant or send an enquiry. Red, black and white corporate style, like a B2B industrial brochure site.">
+<meta name="description" content="ADR Controls — technology distribution partner for ELV, security, safety and smart building solutions across India.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-  body, html {
-    margin:0; padding:0; height:100%; width:100%;
-    background:#f1efef;
-    font-family: "Montserrat", sans-serif;
-  }
-  #particle-text {
-    display:block;
-    width:100%; height:100%;
-  }
-
-  /* Tagline Styling */
-  .tagline {
-    font-size: 3rem;
-    background: linear-gradient(90deg, #ff5252, #ffffff, #ff5252);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shine 4s linear infinite;
-    letter-spacing: 2px;
-    text-shadow: 0 0 15px rgba(255,82,82,0.5);
-  }
-
-  .subtag {
-    font-size: 1.3rem;
-    color: #ddd;
-    letter-spacing: 1px;
-    text-shadow: 0 0 10px rgba(255,255,255,0.2);
-  }
-
-  @keyframes shine {
-    to {
-      background-position: 200% center;
-    }
-  }
-</style>
-
-<script>
-const canvas = document.getElementById("particle-text");
-const ctx = canvas.getContext("2d");
-
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-let particles = [];
-const text = ["Intelligent Automation.", "Reliable Outcomes.", "Scalable Delivery."];
-let textIndex = 0;
-let density = 4;
-let particleSize = 2;
-
-function drawText(msg) {
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle = "white";
-  ctx.font = "bold 70px Montserrat, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(msg, canvas.width/2, canvas.height/2 - 100);
-
-  const imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  particles = [];
-
-  for(let y=0; y<imageData.height; y+=density){
-    for(let x=0; x<imageData.width; x+=density){
-      const index = (y*imageData.width + x)*4;
-      if(imageData.data[index+3] > 128){
-        // Particle directly at target position
-        particles.push({
-          x: x,
-          y: y
-        });
-      }
-    }
-  }
-
-  // Draw stable particles
-  particles.forEach(p=>{
-    ctx.fillStyle = "rgba(255,82,82,0.9)";
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, particleSize, 0, Math.PI*2);
-    ctx.fill();
-  });
+:root{--red:#d3141b;--red2:#a90e14;--bg:#fff;--fg:#14181d;--muted:#5d6670;--card:#fff;--soft:#f5f6f8;--line:#e5e8ec;--dark:#14181d;--tile:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1317;--fg:#eef0f2;--muted:#a3adb7;--card:#171c22;--soft:#141920;--line:#2a323b;--dark:#0a0d10}}
+:root[data-theme="dark"]{--bg:#0f1317;--fg:#eef0f2;--muted:#a3adb7;--card:#171c22;--soft:#141920;--line:#2a323b;--dark:#0a0d10}
+html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+img{max-width:100%;display:block}a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+h1,h2,h3{line-height:1.15;margin:0}
+.red{color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:6px;font-weight:700;font-size:14px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;font-family:inherit;transition:.2s}
+.btn:hover{background:var(--red2);border-color:var(--red2)}
+.btn.ghost{background:transparent;color:var(--red)}.btn.ghost:hover{background:var(--red);color:#fff}
+/* header */
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.nav{display:flex;align-items:center;gap:24px;height:76px}
+.logo{background:#fff;border-radius:6px;padding:2px 6px;display:flex}.logo img{height:56px;width:auto}
+.links{margin-left:auto;display:flex;gap:24px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.links a{padding:8px 0;border-bottom:2px solid transparent}.links a:hover{color:var(--red);border-color:var(--red)}
+.burger{display:none;margin-left:auto;background:none;border:0;color:var(--red);font-size:28px;cursor:pointer}
+/* hero */
+.hero{background:linear-gradient(110deg,var(--bg) 0 52%,var(--soft) 52%);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:0;top:0;width:170px;height:46px;background:var(--red);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:56px 0}
+.eyebrow{color:var(--red);font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:clamp(32px,4.4vw,52px);font-weight:800;letter-spacing:-1px}
+.hero p{color:var(--muted);font-size:17px;max-width:520px;margin:18px 0 26px}
+.tag{display:flex;gap:14px;font-weight:600;margin-top:28px;border-top:2px solid var(--red);padding-top:14px;max-width:420px}.tag i{color:var(--red);font-style:normal}
+.hero img{border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+/* brands */
+.brands{border-block:1px solid var(--line);padding:26px 0;background:var(--bg)}
+.brands h3{text-align:center;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.logos{display:grid;grid-template-columns:repeat(9,1fr);gap:12px}
+.lg{background:var(--tile);border:1px solid #e5e8ec;border-radius:8px;height:64px;display:flex;align-items:center;justify-content:center;padding:10px}.lg img{max-height:100%;object-fit:contain}
+/* sections */
+section{padding:70px 0}
+.sh{text-align:center;max-width:720px;margin:0 auto 40px}
+.sh h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}.sh h2:after{content:"";display:block;width:60px;height:3px;background:var(--red);margin:14px auto 0}
+.sh p{color:var(--muted);margin-top:14px}
+.alt{background:var(--soft)}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin-bottom:6px}.script{font-style:italic;color:var(--muted);margin-bottom:22px}
+.pt{display:flex;gap:14px;margin-bottom:20px}.pt b{display:block;font-size:18px}.pt span{color:var(--muted);font-size:15px}
+.dot{flex:0 0 44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800}
+.belief{position:relative}.belief img{border-radius:12px;width:100%}
+.belief div{position:absolute;left:16px;bottom:16px;right:16px;background:rgba(20,24,29,.88);color:#fff;padding:16px 20px;border-radius:10px;border-left:4px solid var(--red)}
+.belief b{display:block;font-size:18px}.belief div span{font-size:14px;color:#dfe3e7}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.card h3{font-size:17px;color:var(--red);margin-bottom:8px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+/* positioning */
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.pos h2{font-size:clamp(26px,3.4vw,38px);font-weight:800}.pos p{color:var(--muted)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center}
+.trio div{border:2px solid var(--red);border-radius:14px;padding:22px 10px;background:var(--card)}.trio b{display:block;font-size:30px;color:var(--red)}.trio span{font-size:13px;color:var(--muted)}
+.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.checks div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;font-size:14px;font-weight:600}.checks div:before{content:"✓";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;margin-right:8px}
+/* solutions */
+.sol{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}.s:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.12)}
+.s h3{background:var(--red);color:#fff;font-size:13px;padding:11px 14px;text-transform:uppercase;letter-spacing:.5px}
+.s div{flex:1;min-height:132px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;padding:14px;background:var(--tile)}.s img{max-height:44px;max-width:80%;object-fit:contain}
+/* process */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 18px;position:relative;text-align:center}
+.st em{position:absolute;top:-1px;left:-1px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:13px;padding:4px 12px;border-radius:12px 0 12px 0}
+.st b{display:block;margin-top:12px}
+.note{margin-top:26px;border:1px solid var(--red);border-radius:10px;padding:14px 20px;text-align:center;font-weight:700}
+/* depth */
+.depth{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.depth .card{border-top:4px solid var(--red)}.depth h3{color:var(--fg)}
+/* projects */
+.proj{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.pc h3{padding:12px 16px;color:#fff;font-size:14px;text-transform:uppercase}
+.pc ul{list-style:none;margin:0;padding:14px 16px;font-size:14.5px}.pc li{padding:5px 0;border-bottom:1px solid var(--line)}.pc li:last-child{border:0}.pc li span{color:var(--muted)}
+.pc img{width:100%;height:130px;object-fit:cover}
+.h1c{background:#1f5fae}.h2c{background:var(--red)}.h3c{background:#1e8449}
+.mapbox{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center;margin-top:36px}
+.mapbox img{max-height:380px;margin:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats div{background:var(--dark);color:#fff;border-radius:12px;padding:22px;text-align:center;border-bottom:4px solid var(--red)}.stats b{display:block;font-size:34px}.stats span{font-size:13px;color:#cfd5db}
+.fine{font-size:12.5px;color:var(--muted);margin-top:20px;text-align:center}
+.mapbox h3{font-size:24px;margin-bottom:16px}
+/* contact */
+.contact{background:var(--dark);color:#fff}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.contact h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin-bottom:14px}.contact p{color:#cfd5db}
+.ci{list-style:none;padding:0;margin:22px 0 0}.ci li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12)}.ci b{color:#ff6a70;display:inline-block;width:90px;font-size:13px;text-transform:uppercase}
+form{display:grid;gap:12px}
+input,textarea{width:100%;padding:12px 14px;border-radius:6px;border:1px solid #39424c;background:#0e1216;color:#fff;font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--red)}
+.ok{display:none;color:#7ee2a0;font-weight:600}
+footer{background:#0a0d10;color:#9aa4ae;font-size:13px;padding:22px 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* support + events + modal */
+.sup{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:860px;margin:auto}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:30px 24px;text-align:center;border-top:4px solid var(--red)}
+.sc .ic{width:64px;height:64px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:28px;margin:0 auto 14px}
+.sc h3{font-size:20px}.sc .pr{color:var(--red);font-weight:800;margin:6px 0 2px}.sc small{display:block;color:var(--muted);margin-bottom:18px}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.ec .d{align-self:flex-start;background:var(--dark);color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;border-left:4px solid var(--red)}
+.ec h3{font-size:18px}.ec p{margin:0;color:var(--muted);font-size:14.5px;flex:1}
+.ec .btn{align-self:flex-start}
+.mb{position:fixed;inset:0;background:rgba(10,15,20,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:20px;overflow:auto}.mb.on{display:flex}
+.md{width:min(480px,100%);background:var(--card);border-radius:14px;padding:26px;position:relative}
+.md h3{font-size:22px;margin-bottom:6px}.md p{color:var(--muted);font-size:14px;margin:0 0 16px}
+.md form{display:grid;gap:10px}.md input,.md textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);width:100%;padding:11px 13px;border-radius:6px;font:inherit}
+.md .x{position:absolute;right:14px;top:8px;background:none;border:0;font-size:26px;color:var(--fg);cursor:pointer}
+/* chatbot */
+#cbL{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--red);color:#fff;border:0;border-radius:50px;padding:14px 20px;font:700 14px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(211,20,27,.45)}
+#cb{position:fixed;right:20px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:91;width:min(370px,calc(100vw - 32px));height:min(540px,calc(100dvh - 130px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}
+#cb.on{display:flex}
+.ch{background:var(--red);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}.ch b{flex:1}.ch small{display:block;font-weight:400;opacity:.9}.ch button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+#cm{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.m{max-width:86%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-line}
+.m.b{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:3px}
+.m.u{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.m a{color:var(--red);font-weight:700;text-decoration:underline}
+#cq{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+#cq button{border:1px solid var(--red);background:transparent;color:var(--red);border-radius:20px;padding:5px 11px;font:600 12px Inter,sans-serif;cursor:pointer}#cq button:hover{background:var(--red);color:#fff}
+#cf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#cf input{background:var(--bg);color:var(--fg);border:1px solid var(--line)}#cf button{padding:0 16px}
+@media(max-width:980px){
+.links{display:none;position:absolute;left:0;right:0;top:76px;background:var(--bg);flex-direction:column;padding:16px 24px;border-bottom:1px solid var(--line);gap:12px}.links.on{display:flex}.burger{display:block}.nav>.btn{display:none}
+.hero{background:var(--bg)}.hero .wrap,.about,.pos,.mapbox,.cg{grid-template-columns:1fr}
+.logos{grid-template-columns:repeat(3,1fr)}.sol{grid-template-columns:repeat(2,1fr)}.four,.checks,.depth,.steps{grid-template-columns:repeat(2,1fr)}.proj,.ev,.sup{grid-template-columns:1fr}
 }
+@media(max-width:520px){.four,.checks,.depth,.steps{grid-template-columns:1fr}.trio{grid-template-columns:1fr}.logo img{height:46px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav">
+<a class="logo" href="#home" aria-label="ADR Controls"><img src="assets/mark.png" alt="ADR Controls"></a>
+<button class="burger" id="bg" aria-label="Menu">☰</button>
+<nav class="links" id="lk"><a href="#about">About</a><a href="#solutions">Solutions</a><a href="#process">How We Work</a><a href="#projects">Projects</a><a href="#support">Support</a><a href="#events">Events</a><a href="#contact">Contact</a></nav>
+<a class="btn" href="#contact">Send Enquiry →</a>
+</div></header>
 
-// initial text
-drawText(text[textIndex]);
+<section class="hero" id="home" style="padding:0"><div class="wrap">
+<div>
+<div class="eyebrow">ADR Controls Technologies Pvt Ltd</div>
+<h1><span class="red">Technology Distribution Partner</span> for ELV, Security, Safety &amp; Smart Building Solutions</h1>
+<p>A solution-focused ELV technology distribution and project support company, bridging leading OEM technology with practical site requirements.</p>
+<div class="cta"><a class="btn" href="#solutions">Explore Solutions →</a><a class="btn ghost" href="#contact">Get Best Price</a></div>
+<div class="tag"><span>Control</span><i>|</i><span>Connect</span><i>|</i><span>Protect</span></div>
+</div>
+<img src="assets/hero.jpg" alt="Smart building with connected security, fire and network icons">
+</div></section>
 
-// change word every 4 sec (still stable)
-setInterval(()=>{
-  textIndex = (textIndex + 1) % text.length;
-  drawText(text[textIndex]);
-}, 4000);
+<div class="brands"><div class="wrap"><h3>Our OEM Partners &amp; Associations</h3>
+<div class="logos">
+<div class="lg"><img src="assets/vicon.png" alt="Vicon"></div><div class="lg"><img src="assets/honeywell.png" alt="Honeywell"></div><div class="lg"><img src="assets/bosch.png" alt="Bosch"></div><div class="lg"><img src="assets/hid.png" alt="HID"></div><div class="lg"><img src="assets/vtix.png" alt="VTiX"></div><div class="lg"><img src="assets/milestone.png" alt="Milestone"></div><div class="lg"><img src="assets/caretronic.png" alt="Caretronic"></div><div class="lg"><img src="assets/advancis.png" alt="Advancis"></div><div class="lg"><img src="assets/elka.png" alt="ELKA"></div>
+</div></div></div>
 
-// handle resize
-window.addEventListener("resize", ()=>{
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  drawText(text[textIndex]);
-});
-</script>
+<section id="about"><div class="wrap">
+<div class="about">
+<div>
+<h2>About <span class="red">ADR Controls</span></h2>
+<div class="script">Right Solution. Right Technology. Right Support.</div>
+<div class="pt"><div class="dot">1</div><div><b>Led by Experience. Driven by Vision.</b><span>Led by Mr. Gaurav Singh, with nearly 15 years of experience in ELV and AI technology domains. During his association with Bosch, he played a key role in driving business growth and building strong customer relationships.</span></div></div>
+<div class="pt"><div class="dot">2</div><div><b>Young Team. Positive Energy. Customer First.</b><span>Our Sales and Operations are managed by a young, energetic and technically competent team. Every customer deserves the right solution tailored to their actual needs.</span></div></div>
+<div class="pt"><div class="dot">3</div><div><b>Agile and Growing. Professionally Organized.</b><span>An agile, steadily growing organization with clear processes, strong values and a long-term commitment to excellence.</span></div></div>
+</div>
+<div class="belief"><img src="assets/team.jpg" alt="Team standing on a mountain peak"><div><b>Our Belief</b><span>Every customer deserves the right solution, the right technology and the right support.</span></div></div>
+</div>
+<div class="four">
+<div class="card"><h3>Right Solution</h3><p>We understand your needs and recommend what’s right.</p></div>
+<div class="card"><h3>Right Technology</h3><p>We bring the best technology that fits your objective.</p></div>
+<div class="card"><h3>Right Partnership</h3><p>Long-term relationships built on trust and transparency.</p></div>
+<div class="card"><h3>Right Support</h3><p>We stand by you with responsive support and service.</p></div>
+</div>
+</div></section>
 
+<section class="alt"><div class="wrap">
+<div class="pos">
+<div><div class="eyebrow">Positioning</div><h2>We bridge OEM technology with practical site requirements<span class="red">.</span></h2>
+<p style="margin-top:16px">ADR Controls works with leading ELV manufacturing companies to support project design, solution selection, techno-commercial alignment, supply coordination, commissioning assistance and post-handover support.</p></div>
+<div class="trio"><div><b>ELV</b><span>Security • Safety • Integration</span></div><div><b>OEM</b><span>Technology partnerships</span></div><div><b>360°</b><span>Project lifecycle support</span></div></div>
+</div>
+<div class="checks"><div>Design-first approach instead of box-selling</div><div>Open and scalable technology recommendations</div><div>Support for consultants, end users and system integrators</div><div>India-focused project execution and coordination</div></div>
+</div></section>
 
+<section id="solutions"><div class="wrap">
+<div class="sh"><h2>Our <span class="red">Solutions</span></h2><p>Ten solution categories, backed by globally trusted brands.</p></div>
+<div class="sol">
+<article class="s"><h3>CCTV</h3><div><img src="assets/vicon.png" alt="Vicon"><img src="assets/honeywell.png" alt="Honeywell"></div></article>
+<article class="s"><h3>Fire</h3><div><img src="assets/bosch.png" alt="Bosch"></div></article>
+<article class="s"><h3>PA</h3><div><img src="assets/bosch.png" alt="Bosch"></div></article>
+<article class="s"><h3>ACS</h3><div><img src="assets/honeywell.png" alt="Honeywell"><img src="assets/hid.png" alt="HID"></div></article>
+<article class="s"><h3>Video Analytics</h3><div><img src="assets/vtix.png" alt="VTiX"></div></article>
+<article class="s"><h3>Video Management</h3><div><img src="assets/milestone.png" alt="Milestone"></div></article>
+<article class="s"><h3>Talk Back System</h3><div><img src="assets/mark.png" alt="ADR Controls"></div></article>
+<article class="s"><h3>Nurse Call System</h3><div><img src="assets/caretronic.png" alt="Caretronic"></div></article>
+<article class="s"><h3>Building Management</h3><div><img src="assets/advancis.png" alt="Advancis"></div></article>
+<article class="s"><h3>Entrance Control</h3><div><img src="assets/elka.png" alt="ELKA"></div></article>
+</div>
+</div></section>
 
+<section class="alt" id="process"><div class="wrap">
+<div class="sh"><h2>How <span class="red">We Work</span></h2><p>A structured path from requirement capture to support after handover. We reduce uncertainty before procurement and execution begin.</p></div>
+<div class="steps">
+<div class="st"><em>01</em><b>Requirement Study</b></div><div class="st"><em>02</em><b>Architecture</b></div><div class="st"><em>03</em><b>BoQ &amp; Compliance</b></div><div class="st"><em>04</em><b>Techno-Commercial</b></div>
+<div class="st"><em>05</em><b>Supply Coordination</b></div><div class="st"><em>06</em><b>Commissioning</b></div><div class="st"><em>07</em><b>Training</b></div><div class="st"><em>08</em><b>Support</b></div>
+</div>
+<div class="note">This methodology keeps scope, compliance and responsibilities clear before execution starts.</div>
+</div></section>
 
+<section><div class="wrap">
+<div class="sh"><h2>Technical <span class="red">Depth</span></h2><p>A focused partner for design-led, scalable and supportable ELV projects.</p></div>
+<div class="depth">
+<div class="card"><h3>Design-led distribution</h3><p>Solution selection based on site intent, compliance and lifecycle needs.</p></div>
+<div class="card"><h3>OEM-backed confidence</h3><p>Project coordination with brand teams for clarity and support.</p></div>
+<div class="card"><h3>Integration mindset</h3><p>Video, fire, PA, ACS, BMS and software viewed as one ecosystem.</p></div>
+<div class="card"><h3>Customization readiness</h3><p>Ability to support site-specific workflows and software extensions.</p></div>
+</div></div></section>
 
-<section id="brands-carousel" class="brands" aria-label="Associated Brands" style="width:100%">
-  <div class="container text-center">
-    <h2 class="section-title mb-5">Associated Brands</h2>
+<section id="support"><div class="wrap">
+<div class="sh"><h2>Get <span class="red">Support</span></h2><p>Book online support or an on-site visit with our technical team.</p></div>
+<div class="sup">
+<div class="sc"><div class="ic">🎧</div><h3>Online Support</h3><div class="pr">2 Days Free</div><small>(Virtual Session)</small><button class="btn" data-book="Online Support (2 Days Free)">Book Now →</button></div>
+<div class="sc"><div class="ic">🛠️</div><h3>On-Site Support</h3><div class="pr">Paid Support</div><small>(On-Site Visit)</small><button class="btn" data-book="On-Site Support (Paid)">Book Now →</button></div>
+</div></div></section>
 
-      <div class="slider-container">
-        <div class="slider-track scroll-left">
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b3.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b4.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b5.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b6.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b7.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b8.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b1.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b2.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b9.png);"></div></div>
-        </div>
-      </div>
-      
-      <div class="slider-container">
-        <div class="slider-track scroll-right">
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b1.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b2.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b3.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b4.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b5.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b6.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b7.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b8.png);"></div></div>
-          <div class="brand"><div class="brand-logo-color" style="background-image:url(./imgs/b9.png);"></div></div>
-        </div>
-      </div>
+<section class="alt" id="projects"><div class="wrap">
+<div class="sh"><h2>Project <span class="red">References</span></h2><p>Technology solutions delivered through our channel partners across healthcare, manufacturing, commercial and government sectors.</p></div>
+<div class="proj">
+<div class="pc"><h3 class="h1c">Healthcare &amp; Pharma</h3><ul><li>ESIC Hospital <span>– Pune</span></li><li>Cipla <span>– Goa</span></li></ul><img src="assets/hospital.jpg" alt="Hospital building"></div>
+<div class="pc"><h3 class="h2c">Manufacturing &amp; Industrial</h3><ul><li>Bharat Forge <span>– Pune</span></li><li>Seco Tools <span>– Pune</span></li><li>Continental Tyres <span>– Pune</span></li><li>Mahindra <span>– Pune</span></li><li>LAPP Cable <span>– Pithampur</span></li><li>BioUrja <span>– Pithampur</span></li><li>SAIL <span>– Durgapur</span></li></ul><img src="assets/factory.jpg" alt="Industrial plant"></div>
+<div class="pc"><h3 class="h3c">Commercial &amp; Government</h3><ul><li>Kopa Mall <span>– Pune</span></li><li>Onyx Commercial <span>– Pune</span></li><li>Sports Complex <span>– Gujarat</span></li><li>SIB – GST Building <span>– Bhavnagar</span></li><li>I&amp;AD <span>– Gandhinagar</span></li></ul><img src="assets/commercial.jpg" alt="Commercial building"></div>
+</div>
+<div class="mapbox"><img src="assets/map.jpg" alt="Map of India showing project locations"><div><h3>India’s Most Trusted Technology Partner</h3>
+<div class="stats"><div><b>20+</b><span>Premium Brands</span></div><div><b>50+</b><span>Solution Products</span></div><div><b>100+</b><span>Pincodes</span></div><div><b>1000+</b><span>Channel Partners</span></div></div></div></div>
+<p class="fine">References represent projects where ADR Controls solutions, products and/or technical support were delivered in association with channel partners. Scope of involvement may vary by project.</p>
+</div></section>
 
-<!-- 
-      <div class="d-flex justify-content-center pt-4 pb-4">
-        <a href="/pages/brands.html" class="btn btn-danger accent-button ps-4 pe-4">
-          View All Brands
-        </a>
-      </div> -->
-    </div>
-  </div>
+<section id="events"><div class="wrap">
+<div class="sh"><h2>Events &amp; <span class="red">Training</span></h2><p>Sessions with our OEM partners for consultants, integrators and end users. Dates are shared on registration.</p></div>
+<div class="ev">
+<div class="ec"><span class="d">Dates to be announced</span><h3>Product Demo Sessions</h3><p>Live demonstrations of CCTV, fire, PA, access control and building management solutions.</p><button class="btn ghost" data-book="Event: Product Demo Sessions">Register Interest →</button></div>
+<div class="ec"><span class="d">Dates to be announced</span><h3>OEM Technical Training</h3><p>Hands-on training with brand teams for design, commissioning and support.</p><button class="btn ghost" data-book="Event: OEM Technical Training">Register Interest →</button></div>
+<div class="ec"><span class="d">Dates to be announced</span><h3>Consultant &amp; Integrator Meet</h3><p>Design-first discussions on scalable, integrated ELV solutions for upcoming projects.</p><button class="btn ghost" data-book="Event: Consultant &amp; Integrator Meet">Register Interest →</button></div>
+</div></div></section>
 
-</section>
+<section class="contact" id="contact"><div class="wrap cg">
+<div><h2>Send your enquiry for the <span class="red" style="color:#ff6a70">best solution at the best price</span></h2><p>Share your requirement and our team will get back to you.</p>
+<ul class="ci"><li><b>Contact</b>Gaurav Singh, Managing Director</li><li><b>Email</b><a href="mailto:info@adrcontrols.com">info@adrcontrols.com</a></li><li><b>Phone</b><a href="tel:+919930675809">99306 75809</a></li><li><b>Base</b>Pune • Pan India support</li></ul></div>
+<form id="ef"><input name="n" placeholder="Your name" required><input name="p" placeholder="Phone" required><input name="e" type="email" placeholder="Email"><textarea name="m" rows="4" placeholder="Your requirement (CCTV, Fire, PA, ACS, BMS…)" required></textarea><button class="btn" type="submit">Send Enquiry →</button><div class="ok" id="ok">Your email app should open with the enquiry ready to send.</div></form>
+</div></section>
+<footer><div class="wrap"><span>© ADR Controls Technologies Pvt Ltd</span><span>Control | Connect | Protect</span></div></footer>
 
+<div class="mb" id="mb"><div class="md"><button class="x" id="mx" aria-label="Close">×</button><h3 id="mt">Book</h3><p>Share your details and we will confirm shortly.</p>
+<form id="bf"><input name="n" placeholder="Your name" required><input name="p" placeholder="Phone" required><input name="e" type="email" placeholder="Email"><input name="d" placeholder="Preferred date / time"><textarea name="m" rows="3" placeholder="Details (site, system, issue…)"></textarea><button class="btn" type="submit">Submit →</button></form></div></div>
+<button id="cbL" aria-label="Chat with ADR assistant">💬 Chat with us</button>
+<aside id="cb" aria-label="ADR Controls assistant"><div class="ch"><div><b>ADR Assistant</b><small>Solutions • Brands • Enquiries</small></div><button id="cx" aria-label="Close chat">×</button></div>
+<div id="cm"></div><div id="cq"></div>
+<form id="cf"><input id="ci" placeholder="Type your question…" autocomplete="off"><button class="btn" type="submit">Send</button></form></aside>
 
-<!-- ABOUT / WHY ADR CONTROLS -->
-<section id="about" aria-label="Why ADR Controls">
-  <div class="container text-center">
-    <h2 class="section-title mb-5">Why ADR Controls?</h2>
-    
-    <div class="row">
-      <!-- Factor 1 -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <img class="factor-img" src="./imgs/factor1-no-bg.png" alt="Cutting-Edge Portfolio">
-          </div>
-          <h5 class="section-title"><b>Cutting-Edge Portfolio</b></h5>
-          <p>Premium global brands with advanced IP & IoT-enabled automation solutions.</p>
-        </div>
-      </div>
-
-      <!-- Factor 2 -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <img class="factor-img" src="./imgs/factor2-no-bg.png" alt="Industry Expertise">
-          </div>
-          <h5 class="section-title"><b>Industry Expertise</b></h5>
-          <p>Tailored automation for real estate, manufacturing, infrastructure, and smart cities.</p>
-        </div>
-      </div>
-
-      <!-- Factor 3 -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <img class="factor-img" src="./imgs/factor3-no-bg.png" alt="Responsive Support">
-          </div>
-          <h5 class="section-title"><b>Responsive Support</b></h5>
-          <p>Pre-sales engineering, product selection, and technical documentation support.</p>
-        </div>
-      </div>
-
-      <!-- Factor 4 -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <img class="factor-img" src="./imgs/factor4-no-bg.png" alt="Customized Solutions">
-          </div>
-          <h5 class="section-title"><b>Customized Solutions</b></h5>
-          <p>Product configurations and integrations aligned to your unique requirements.</p>
-        </div>
-      </div>
-
-      <!-- Factor 5 (Font Awesome) -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <i class="fas fa-user-check fa-3x"></i>
-          </div>
-          <h5 class="section-title"><b>Certified Professionals</b></h5>
-          <p>OEM-certified engineers ensuring reliable commissioning and optimization.</p>
-        </div>
-      </div>
-
-      <!-- Factor 6 (Font Awesome) -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <i class="fas fa-chalkboard-teacher fa-3x"></i>
-          </div>
-          <h5 class="section-title"><b>Training & Enablement</b></h5>
-          <p>Workshops, demo kits, and hands-on learning to empower your teams.</p>
-        </div>
-      </div>
-
-      <!-- Factor 7 (Font Awesome) -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <i class="fas fa-tools fa-3x"></i>
-          </div>
-          <h5 class="section-title"><b>Lifecycle Care</b></h5>
-          <p>Extended warranty, AMC, and full lifecycle support for long-term reliability.</p>
-        </div>
-      </div>
-
-      <!-- Factor 8 (Font Awesome) -->
-      <div class="col-md-3 col-sm-6 mb-4">
-        <div class="feature-box">
-          <div class="icon-circle">
-            <i class="fas fa-chart-line fa-3x"></i>
-          </div>
-          <h5 class="section-title"><b>Proven Results</b></h5>
-          <p>Trusted technology delivering measurable efficiency, security, and ROI.</p>
-        </div>
-      </div>
-    </div>
-
-    <br/>
-    <h5 class="work-text mt-4">
-      We deliver next-generation automation solutions that are smart, scalable, and future-ready. 
-      From design to deployment, ADR Controls ensures long-term performance, seamless integration, and measurable results.
-    </h5>
-  </div>
-</section>
-
-<!-- Add this inside your <head> if not already included -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-
-<!-- SERVICES -->
-<section id="services" aria-label="Services" class="py-5" style="background: #f8f9fa;">
-  <div class="container">
-    <!-- Section Heading -->
-    <div class="row text-center mb-5">
-      <div class="col-12">
-        <h2 class="section-title mb-3">Our Services</h2>
-        <p class="text-muted" style="max-width: 720px; margin: 0 auto;">
-          Comprehensive automation and energy solutions tailored to your business needs – 
-          from design and supply to installation and lifecycle care.
-        </p>
-      </div>
-    </div>
-
-    <!-- Services Grid -->
-    <div class="row g-4">
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-building fa-2x text-primary"></i>
-          </div>
-          <h5 class="fw-bold">Building Management Systems</h5>
-          <p class="text-muted flex-grow-1">
-            Complete BMS design and integration — HVAC, ventilation, access, and lighting control.
-          </p>
-        </div>
-      </div>
-
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-bolt fa-2x text-success"></i>
-          </div>
-          <h5 class="fw-bold">Energy Management</h5>
-          <p class="text-muted flex-grow-1">
-            Smart metering, analytics, and optimization to lower costs and improve sustainability.
-          </p>
-        </div>
-      </div>
-
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-fire-extinguisher fa-2x text-danger"></i>
-          </div>
-          <h5 class="fw-bold">Fire & Safety Systems</h5>
-          <p class="text-muted flex-grow-1">
-            Integrated fire detection, suppression, and alarm systems with centralized monitoring.
-          </p>
-        </div>
-      </div>
-
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-snowflake fa-2x text-info"></i>
-          </div>
-          <h5 class="fw-bold">HVAC Control</h5>
-          <p class="text-muted flex-grow-1">
-            Intelligent heating, ventilation, and air-conditioning systems for comfort and efficiency.
-          </p>
-        </div>
-      </div>
-
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-network-wired fa-2x text-warning"></i>
-          </div>
-          <h5 class="fw-bold">IoT & Smart Monitoring</h5>
-          <p class="text-muted flex-grow-1">
-            IoT-enabled monitoring and predictive analytics for real-time decision-making.
-          </p>
-        </div>
-      </div>
-
-      <!-- Service Card -->
-      <div class="col-md-4 d-flex">
-        <div class="service-card shadow-sm rounded-4 p-4 text-center h-100 w-100 d-flex flex-column">
-          <div class="icon-circle mb-3 mx-auto">
-            <i class="fas fa-video fa-2x text-secondary"></i>
-          </div>
-          <h5 class="fw-bold">Access & CCTV Systems</h5>
-          <p class="text-muted flex-grow-1">
-            Secure access control and surveillance systems with cloud or on-premise monitoring.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-
-<!-- Brands Section -->
-<section id="distribution-partners" class="brands" aria-label="Distribution Partners" style="width:100%">
-  <div class="container mt-4">
-    <div class="container text-center">
-    <h2 class="section-title mb-5">Our Technology Partners</h2>
-    </div>
-
-    <div id="brands-multiple" class="container mt-4">
-      <div class="row">
-
-        <!-- Somfy -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/somfy/logo.png" class="img-fluid" alt="Somfy Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Thermal Heat Detection and IP PA</h6>
-              <div class="d-flex justify-content-center gap-3">
-                <img src="./imgs/brands/somfy/products/window-actuator-1.jpg" class="img-fluid rounded" alt="Product 1" style="max-height:100px; object-fit:contain;">
-                <img src="./imgs/brands/somfy/products/window-actuator-2.jpg" class="img-fluid rounded" alt="Product 2" style="max-height:100px; object-fit:contain;">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sobinco -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/sobinco/logo.png" class="img-fluid" alt="Sobinco Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Advance VMS and Storage Solution</h6>
-              <img src="./imgs/brands/sobinco/products/door-handle.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- Lumel -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/lumel/logo.png" class="img-fluid" alt="Lumel Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Gas Sensors and Flame Detectors</h6>
-              <div class="d-flex justify-content-center gap-3">
-                <img src="./imgs/brands/lumel/products/meter-1.jpg" class="img-fluid rounded" alt="Product 1" style="max-height:100px; object-fit:contain;">
-                <img src="./imgs/brands/lumel/products/meter-2.jpg" class="img-fluid rounded" alt="Product 2" style="max-height:100px; object-fit:contain;">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TeqtoLogics -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/teqtologics/logo.png" class="img-fluid" alt="TeqtoLogics Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Cables and Connectors</h6>
-              <img src="./imgs/brands/teqtologics/products/automation-controller.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- Nursecom -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/nursecom/logo.png" class="img-fluid" alt="Nursecom Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">UL / FM Approved Fire Alarm</h6>
-              <img src="./imgs/brands/nursecom/products/call-nurse.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- FireTalk -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/firetalk/logo.png" class="img-fluid" alt="FireTalk Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">IP Based PA system / SIP Paging</h6>
-              <img src="./imgs/brands/firetalk/products/telephone-plug.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- ContaBlue -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/contablue/logo.png" class="img-fluid" alt="ContaBlue Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Safety Shoes & PPE Kit</h6>
-              <img src="./imgs/brands/contablue/products/ppe-kit.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- VastoTech -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/vastotech/logo.png" class="img-fluid" alt="VastoTech Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Customized Video Analytics</h6>
-              <img src="./imgs/brands/vastotech/products/vehicle-analytics.jpg" class="img-fluid rounded" alt="Product" style="max-height:120px; object-fit:contain;">
-            </div>
-          </div>
-        </div>
-
-        <!-- Bosch -->
-        <div class="col-lg-4 col-md-4 col-sm-6 mb-4" data-animate>
-          <div class="card shadow-sm h-100 border-0 rounded-3">
-            <div class="card-header bg-white text-center border-0 p-3">
-              <img src="./imgs/brands/bosch/logo.png" class="img-fluid" alt="Bosch Logo" style="max-height: 60px;">
-            </div>
-            <div class="card-body text-center">
-              <h6 class="card-title mb-3">Bosch Solutions</h6>
-              <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <img src="./imgs/brands/bosch/products/fire-alarm.jpg" class="img-fluid rounded" alt="Fire Alarm" style="max-height:100px; object-fit:contain;">
-                <img src="./imgs/brands/bosch/products/pas-mic.jpg" class="img-fluid rounded" alt="PAS Mic" style="max-height:100px; object-fit:contain;">
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Scroll Animation Script -->
 <script>
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
-
-  document.querySelectorAll("[data-animate]").forEach(el => {
-    observer.observe(el);
-  });
+const $=s=>document.querySelector(s);
+$('#bg').onclick=()=>$('#lk').classList.toggle('on');
+document.querySelectorAll('#lk a').forEach(a=>a.onclick=()=>$('#lk').classList.remove('on'));
+const TEL='919930675809',MAIL='info@adrcontrols.com';
+$('#ef').onsubmit=e=>{e.preventDefault();const f=e.target,b=`Name: ${f.n.value}\nPhone: ${f.p.value}\nEmail: ${f.e.value}\n\n${f.m.value}`;
+location.href=`mailto:${MAIL}?subject=${encodeURIComponent('Website enquiry – ADR Controls')}&body=${encodeURIComponent(b)}`;$('#ok').style.display='block'};
+let bk='';
+document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{bk=b.dataset.book.replace('&amp;','&');$('#mt').textContent=bk.startsWith('Event')?'Register: '+bk.slice(7):'Book '+bk;$('#mb').classList.add('on')});
+$('#mx').onclick=()=>$('#mb').classList.remove('on');$('#mb').onclick=e=>{if(e.target.id==='mb')$('#mb').classList.remove('on')};
+$('#bf').onsubmit=e=>{e.preventDefault();const f=e.target,b=`Request: ${bk}\nName: ${f.n.value}\nPhone: ${f.p.value}\nEmail: ${f.e.value}\nPreferred: ${f.d.value}\n\n${f.m.value}`;
+location.href=`mailto:${MAIL}?subject=${encodeURIComponent(bk+' – ADR Controls')}&body=${encodeURIComponent(b)}`;$('#mb').classList.remove('on');f.reset()};
+/* chatbot */
+const KB=[
+[/support|site visit|on.?site|online support|virtual|issue|problem/,'Support: Online Support gives you a free 2-day virtual session. On-Site Support is a paid site visit. <a href="#support">Book from the Support section</a>.'],
+[/event|training|webinar|demo session|meet|workshop/,'We run product demo sessions, OEM technical training and consultant & integrator meets. Dates are shared on registration. <a href="#events">See Events</a>.'],
+[/cctv|camera|surveill|vicon/,'CCTV: we offer Vicon and Honeywell video surveillance. Video analytics is by VTiX and video management by Milestone.'],
+[/fire|alarm|smoke/,'Fire safety solutions are from Bosch and Siemens, designed for compliance and lifecycle needs.'],
+[/\bpa\b|public address|voice|evac|talk ?back/,'Public Address is from Bosch (and Axis for audio). Addressable Talk Back Systems are provided by ADR Controls.'],
+[/access|acs|hid|door|attendance|entrance|turnstile|elka/,'Access Control (ACS): Honeywell and HID. Entrance control (turnstiles and barriers): ELKA.'],
+[/bms|building manage|advancis|software/,'Building Management & software: Advancis (open integration platform), with customization for site-specific workflows.'],
+[/nurse|hospital|care/,'Nurse Call Systems: Caretronic (since 1994). We have delivered in healthcare, e.g. ESIC Hospital, Pune and Cipla, Goa.'],
+[/brand|partner|oem|honeywell|bosch|milestone|vtix|advancis/,'Our associations include Vicon, Honeywell, Bosch, Siemens, Axis, HID, VTiX, Milestone, Caretronic, Advancis and ELKA: 20+ premium brands, 50+ solution products.'],
+[/project|reference|client|customer|bharat|mahindra|cipla|sail/,'Reference projects include Bharat Forge, Seco Tools, Continental Tyres, Mahindra, LAPP Cable, BioUrja, SAIL, ESIC Hospital, Cipla, Kopa Mall, Onyx Commercial and GST Building, Bhavnagar. They were delivered with channel partners.'],
+[/process|how.*work|step|commission|training/,'Our 8-step process: Requirement Study, Architecture, BoQ & Compliance, Techno-Commercial, Supply Coordination, Commissioning, Training and Support.'],
+[/who|about|gaurav|company|adr/,'ADR Controls Technologies Pvt Ltd is a technology distribution partner for ELV, security, safety & smart building solutions, led by Mr. Gaurav Singh (about 15 years in ELV and AI).'],
+[/where|location|pune|india|office|city/,'We are Pune based with pan-India support, covering 100+ pincodes and 1000+ channel partners.'],
+[/hi\b|hello|hey|namaste/,'Hello! I can help with our solutions, brands, process and project references, or take your enquiry.']];
+const Q=['Solutions','Brands','Support','Events','Project references','Send an enquiry'];
+let flow=null,lead={};
+function say(t,c){const d=document.createElement('div');d.className='m '+c;d.innerHTML=t;$('#cm').appendChild(d);$('#cm').scrollTop=1e5}
+function chips(a){$('#cq').innerHTML='';a.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>ask(x);$('#cq').appendChild(b)})}
+function reply(q){
+ const l=q.toLowerCase();
+ if(flow){return lead_step(q)}
+ if(/enquir|quote|price|demo|requirement|contact|talk to|sales/.test(l)){flow='name';return 'Happy to help. May I have your name?'}
+ if(/call|whatsapp|phone|number|email|mail/.test(l))return `Reach us on <a href="tel:+${TEL}">99306 75809</a>, <a href="https://wa.me/${TEL}" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:${MAIL}">${MAIL}</a>.`;
+ if(l==='solutions')return 'We cover CCTV, Fire, PA, ACS, Video Analytics, Video Management, Talk Back, Nurse Call, Building Management and Entrance Control. Ask about any of them.';
+ for(const [r,a] of KB)if(r.test(l))return a;
+ return 'I’m not sure about that one. I can share solutions, brands, process or references, or take your enquiry so our team can reply.'}
+function lead_step(q){
+ if(flow==='name'){lead.n=q;flow='phone';return `Thanks ${q}. What’s your phone number?`}
+ if(flow==='phone'){lead.p=q;flow='req';return 'And what is your requirement (e.g. CCTV for a factory in Pune)?'}
+ lead.r=q;flow=null;
+ const b=`Name: ${lead.n}\nPhone: ${lead.p}\nRequirement: ${lead.r}`;
+ return `Thanks! <a href="mailto:${MAIL}?subject=${encodeURIComponent('Chat enquiry – ADR Controls')}&body=${encodeURIComponent(b)}">Tap here to send this enquiry by email</a> or <a href="https://wa.me/${TEL}?text=${encodeURIComponent(b)}" target="_blank" rel="noopener">send it on WhatsApp</a>.`}
+function ask(q){say(q.replace(/</g,'&lt;'),'u');setTimeout(()=>say(reply(q),'b'),350)}
+$('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){$('#ci').value='';ask(v)}};
+function open_(o){$('#cb').classList.toggle('on',o);if(o&&!$('#cm').children.length){say('Hi! I’m the ADR Controls assistant. Ask me about our solutions, brands, process or projects.','b');chips(Q)}}
+$('#cbL').onclick=()=>open_(!$('#cb').classList.contains('on'));$('#cx').onclick=()=>open_(false);
 </script>
-
-
-  <!-- FASTEST PARTNER -->
-<section aria-label="Trusted partner" class="trusted-partner">
-  <div class="container mt-4">
-    <div class="rounded-3 fastest-partner-container custom-highlight text-white py-5 px-4">
-      <div class="row align-items-center g-4">
-
-        <!-- Left: heading -->
-        <div class="col-lg-6 text-center text-lg-start">
-          <h2 class="fw-bold display-6 mb-0">India's Most Trusted Technology Partner</h2>
-        </div>
-
-        <!-- Right: stats (perfectly aligned) -->
-        <div class="col-lg-6">
-          <div class="stats">
-            <div class="stat">
-              <span class="counter" data-target="20">0</span>
-              <span class="label">Premium Brands</span>
-            </div>
-            <div class="stat">
-              <span class="counter" data-target="50">0</span>
-              <span class="label">Solution Products</span>
-            </div>
-            <div class="stat">
-              <span class="counter" data-target="100">0</span>
-              <span class="label">Pincodes</span>
-            </div>
-            <div class="stat">
-              <span class="counter" data-target="1000">0</span>
-              <span class="label">Channel Partners</span>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /row -->
-    </div>
-  </div>
-</section>
-
-<!-- TESTIMONIALS -->
-<section aria-label="Testimonials" class="py-5" style="background: #fff;">
-  <div class="container">
-    <!-- Section Title -->
-    <div class="row mb-5 text-center">
-      <div class="col">
-        <h2 class="fw-bold" style="font-size:2rem; color:#c62828;">
-          What Our Clients Say
-        </h2>
-        <p class="text-muted mt-2" style="font-size:1.1rem;">
-          Real experiences from our trusted partners and customers
-        </p>
-      </div>
-    </div>
-
-    <!-- Testimonials Row -->
-    <div class="row g-4">
-      <!-- Testimonial 1 -->
-      <div class="col-md-4" data-aos="fade-up" data-aos-delay="80">
-        <div class="testimonial-card p-4 h-100 shadow rounded-4 bg-white text-center border border-light"
-             style="transition: all 0.3s;">
-          <div class="mb-3">
-            <i class="bi bi-quote fs-1" style="color:#c62828;"></i>
-          </div>
-          <p class="quote text-dark" style="font-size:1.05rem; line-height:1.6;">
-            "ADR Controls helped us reduce energy bills by 18% in the first year — 
-            professional team and quick commissioning."
-          </p>
-          <hr class="w-50 mx-auto my-3" style="border-top:2px solid #c62828;">
-          <div class="fw-bold" style="color:#c62828;">Facilities Head</div>
-          <small class="text-muted">Retail Chain</small>
-        </div>
-      </div>
-
-      <!-- Testimonial 2 -->
-      <div class="col-md-4" data-aos="fade-up" data-aos-delay="140">
-        <div class="testimonial-card p-4 h-100 shadow rounded-4 bg-white text-center border border-light"
-             style="transition: all 0.3s;">
-          <div class="mb-3">
-            <i class="bi bi-quote fs-1" style="color:#c62828;"></i>
-          </div>
-          <p class="quote text-dark" style="font-size:1.05rem; line-height:1.6;">
-            "Seamless integration across multiple brands with no operational downtime."
-          </p>
-          <hr class="w-50 mx-auto my-3" style="border-top:2px solid #c62828;">
-          <div class="fw-bold" style="color:#c62828;">Building Operations Manager</div>
-        </div>
-      </div>
-
-      <!-- Testimonial 3 -->
-      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
-        <div class="testimonial-card p-4 h-100 shadow rounded-4 bg-white text-center border border-light"
-             style="transition: all 0.3s;">
-          <div class="mb-3">
-            <i class="bi bi-quote fs-1" style="color:#c62828;"></i>
-          </div>
-          <p class="quote text-dark" style="font-size:1.05rem; line-height:1.6;">
-            "Support and spare-parts availability are excellent — highly recommended."
-          </p>
-          <hr class="w-50 mx-auto my-3" style="border-top:2px solid #c62828;">
-          <div class="fw-bold" style="color:#c62828;">MEP Contractor</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-  <!-- SOCIAL / CONTACT -->
-  <section id="contact" aria-label="Contact us">
-        <h2 class="section-title mb-5 text-center">Contact Us</h2>
-
-    <div class="container mt-4">
-      <div class="rounded-3 map-container" style="background-image: url(./imgs/m-2.jpg);">
-            <div class="container rounded-3 h-100 ho-address-card">
-                <div class="row h-100">
-                    <div class="col p-5">
-                        <h2 class="mt-4">ADR Controls and Systems</h2>
-                        <div class="pt-sm-5 pt-4">
-                            <h3 class="accent-color">Head Office</h3>
-                            <div>
-                                Sr No 104/1 Sadanand Business Center,<br>9th FLoor, Pashan Hwy Side Rd, Baner, Pune <br>Maharashtra 411045, India
-                            </div>
-                        </div>
-                        <div class="pt-sm-5 pt-4">
-                            <a type="button" class="btn btn-danger accent-button ps-4 pe-4" target="_blank"
-                                href="https://maps.app.goo.gl/yj4aSVJPBLVwPxXD7">Need
-                                Directions?</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-      <div class="rounded-3 pt-3 pb-3 bg-white">
-        <div class="container">
-          <div class="row gy-4">
-            <div class="col-lg-4 d-flex align-items-center">
-              <div>
-                <img src="./imgs/logo.jpeg" alt="ADR Controls" style="height:56px; border-radius:8px; object-fit:cover;">
-                <p style="margin-top:12px; color:var(--muted)">ADR Controls and Systems — design, integration & support for building automation and energy management across India.</p>
-              </div>
-            </div>
-
-            <div class="col-lg-4 d-flex align-items-center justify-content-center">
-              <div>
-                <h5 style="font-weight:800">Get in touch</h5>
-                <p style="margin:0"><img src="./imgs/thumbnail/phone-filled.svg" alt="" style="height:18px"> <a href="tel:+919930675809">+91-9930675809</a></p>
-                <p style="margin:0"><img src="./imgs/thumbnail/email-@-filled.svg" alt="" style="height:18px"> <a href="mailto:info@adrcontrols.com">info@adrcontrols.com</a></p>
-              </div>
-            </div>
-
-            <div class="col-lg-4 d-flex align-items-center justify-content-end social-icons">
-              <a href="https://linkedin.com" target="_blank" aria-label="LinkedIn"><img src="./imgs/social/linkedin.png" alt="LinkedIn"></a>
-              <a href="https://facebook.com" target="_blank" aria-label="Facebook" class="ms-3"><img src="./imgs/social/fb.png" alt="Facebook"></a>
-              <a href="https://whatsapp.com" target="_blank" aria-label="WhatsApp" class="ms-3"><img src="./imgs/social/wa.jpg" alt="WhatsApp"></a>
-              <a href="https://telegram.org" target="_blank" aria-label="Telegram" class="ms-3"><img src="./imgs/social/telegram.png" alt="Telegram"></a>
-              <a href="https://x.com" target="_blank" aria-label="X" class="ms-3"><img src="./imgs/social/x.png" alt="X"></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="container">
-      <div class="row py-3 align-items-center">
-        <div class="col-md-8">
-          <div style="opacity:.92">© 2025 ADR Controls and Systems. All rights reserved.</div>
-        </div>
-        <div class="col-md-4 text-md-end">
-          <div>Made in India <span title="India" aria-hidden="true">🇮🇳</span></div>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- optional back to top -->
-  <button id="backToTop" aria-label="Back to top" style="position:fixed; right:18px; bottom:18px; z-index:9999; display:none; background:var(--red); color:#fff; border:none; padding:10px 12px; border-radius:999px; box-shadow:0 14px 40px rgba(211,47,47,0.18);">↑</button>
-
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-BBtl+eGJRgqQAUMxJ7pMwbEyER4l1g+O15P+16Ep7Q9Q+zqX6gSbd85u4mG4QzX+" crossorigin="anonymous"></script>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-
-  <script>
-
-
-
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll(".slider-track").forEach(track => {
-    track.innerHTML += track.innerHTML; // duplicate logos for seamless loop
-  });
-});
-
-
-    // Init AOS
-    document.addEventListener('DOMContentLoaded', function(){
-      AOS.init({ duration:700, once:true, easing:'ease-in-out' });
-      initCounters();
-      initBrandAutoScroll();
-      initBackToTop();
-      setupSmoothNav();
-    });
-
-    // Smooth nav (offset for sticky nav)
-    function setupSmoothNav(){
-      document.querySelectorAll('.nav-link').forEach(a=>{
-        a.addEventListener('click', function(e){
-          const href = this.getAttribute('href');
-          if(!href || !href.startsWith('#')) return;
-          e.preventDefault();
-          const el = document.querySelector(href);
-          if(el){
-            const top = el.getBoundingClientRect().top + window.scrollY - 74;
-            window.scrollTo({ top, behavior:'smooth' });
-            // collapse mobile nav if open
-            const navCollapse = document.querySelector('.navbar-collapse');
-            if(navCollapse && navCollapse.classList.contains('show')){
-              new bootstrap.Collapse(navCollapse).hide();
-            }
-          }
-        });
-      });
-    }
-
-
-    // Counters
-document.addEventListener("DOMContentLoaded", () => {
-  const counters = document.querySelectorAll(".counter");
-  const speed = 200; // lower = faster
-
-  counters.forEach(counter => {
-    const updateCount = () => {
-      const target = +counter.getAttribute("data-target");
-      const count = +counter.innerText.replace("+", ""); // strip any +
-      const inc = Math.ceil(target / speed);
-
-      if (count < target) {
-        counter.innerText = count + inc;
-        setTimeout(updateCount, 20);
-      } else {
-        counter.innerText = target + "+"; // ✅ add + when finished
-      }
-    };
-
-    updateCount();
-  });
-});
-
-
-
-    // Brand auto scroll (gentle)
-    function initBrandAutoScroll(){
-      const forwards = document.querySelectorAll('.slider-forward-main, .slider-forward-secondary');
-      const reverses = document.querySelectorAll('.slider-reverse-main, .slider-reverse-secondary');
-
-      function continuous(el, speed){
-        let rafId;
-        let last = performance.now();
-        function frame(now){
-          const dt = (now - last) / 1000;
-          last = now;
-          el.scrollLeft += speed * dt;
-          // loop trick
-          if(el.scrollLeft >= el.scrollWidth / 2) el.scrollLeft = 0;
-          if(el.scrollLeft <= 0) el.scrollLeft = el.scrollWidth / 2;
-          rafId = requestAnimationFrame(frame);
-        }
-        rafId = requestAnimationFrame(frame);
-        el.addEventListener('mouseenter', ()=> cancelAnimationFrame(rafId));
-        el.addEventListener('mouseleave', ()=> { last = performance.now(); rafId = requestAnimationFrame(frame); });
-      }
-
-      forwards.forEach(el => { try{ continuous(el, 32); }catch(e){}});
-      reverses.forEach(el => { try{ continuous(el, -24); }catch(e){}});
-    }
-
-    // Back to top
-    function initBackToTop(){
-      const btn = document.getElementById('backToTop');
-      window.addEventListener('scroll', () => {
-        btn.style.display = window.scrollY > 520 ? 'block' : 'none';
-      }, {passive:true});
-      btn.addEventListener('click', ()=> window.scrollTo({ top:0, behavior:'smooth' }));
-    }
-
-    // Accessibility: show focus on keyboard
-    (function(){
-      document.addEventListener('keydown', function(e){ if(e.key === 'Tab') document.documentElement.classList.add('show-focus'); });
-      document.addEventListener('mousedown', function(){ document.documentElement.classList.remove('show-focus'); });
-    })();
-  </script>
-</body>
-</html>
+</body></html>
