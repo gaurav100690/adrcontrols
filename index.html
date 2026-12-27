@@ -205,11 +205,18 @@ section:not(.hero):not(.brands):not(.contact):before{content:"";position:absolut
 .depth{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .depth .card{border-top:4px solid var(--red)}.depth h3{color:var(--fg)}
 /* projects */
-.proj{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.pc h3{padding:12px 16px;color:#fff;font-size:14px;text-transform:uppercase}
-.pc ul{list-style:none;margin:0;padding:14px 16px;font-size:14.5px}.pc li{padding:5px 0;border-bottom:1px solid var(--line)}.pc li:last-child{border:0}.pc li span{color:var(--muted)}
-.pc img{width:100%;height:130px;object-fit:cover}
-.h1c{background:#1f5fae}.h2c{background:var(--red)}.h3c{background:#1e8449}
+.proj{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px}
+.pc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:16px;overflow:hidden;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.pc:hover{transform:translateY(-5px);border-color:rgba(211,20,27,.38);box-shadow:0 18px 36px -24px rgba(20,24,29,.55)}
+.pc-media{position:relative;height:190px;overflow:hidden;background:var(--soft)}
+.pc-media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,24,29,.05) 35%,rgba(20,24,29,.72))}
+.pc-media img{width:100%;height:100%;object-fit:cover;margin:0;transition:transform .45s ease}
+.pc:hover .pc-media img{transform:scale(1.055)}
+.pc-head{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;display:flex;align-items:center;gap:12px;padding:0;border:0}
+.pc-head .card-icon{flex:0 0 42px;width:42px;height:42px;margin:0}
+.pc h3{margin:0;padding:0;color:#fff!important;font-size:15px;line-height:1.35;text-transform:none;background:none!important;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.pc ul{flex:1;list-style:none;margin:0;padding:16px 20px;font-size:14.5px}.pc li{padding:8px 0;border-bottom:1px solid var(--line)}.pc li:last-child{border:0}.pc li span{color:var(--muted)}
+.pc>img{display:none}
+.h1c,.h2c,.h3c{background:var(--card)!important}
 .mapbox{display:grid;grid-template-columns:.82fr 1.18fr;gap:46px;align-items:center;margin-top:46px}
 .map-stage{position:relative;border-radius:18px;background:radial-gradient(circle at 58% 42%,rgba(211,20,27,.09),transparent 38%),var(--soft);padding:18px;overflow:hidden}
 .map-stage:before{content:"";position:absolute;inset:-30%;background:linear-gradient(rgba(211,20,27,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(211,20,27,.045) 1px,transparent 1px);background-size:26px 26px;transform:rotate(8deg)}
@@ -647,6 +654,98 @@ html{scroll-padding-top:92px}
 @media(max-width:900px){.pw-cap p{display:block}}
 @media(prefers-reduced-motion:reduce){.iso *{animation:none!important;transition:none!important}.more,.floor{transition:none!important}}
 </style>
+<style>
+/* project references */
+#projects .wrap>.pf{width:auto}
+.pf{position:relative;overflow:hidden;border-radius:32px;padding:28px;color:#fff;background:radial-gradient(60% 60% at 28% 40%,rgba(211,20,27,.34),transparent 70%),radial-gradient(40% 40% at 100% 0,rgba(59,155,255,.12),transparent),#0b0e12;box-shadow:0 50px 90px -40px rgba(20,24,29,.8)}
+.pf .health{--c:#3b9bff}.pf .industry{--c:#ff4a52}.pf .commercial{--c:#35c775}
+.pf button{font:inherit;color:inherit;cursor:pointer}
+.pf-main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:stretch}
+.pf-globe{position:relative;min-height:600px}
+.pf-globe canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.pf-hint{position:absolute;left:0;bottom:0;margin:0;font-size:12px;color:#8c95a1}
+.pf-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pf-spot{--c:#3b9bff;position:relative;height:300px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px -24px var(--c);transition:box-shadow .5s}
+.pf-spot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.pf-spot img.on{opacity:1;animation:pfZoom 7s ease-out both}
+@keyframes pfZoom{from{transform:scale(1.15)}to{transform:scale(1)}}
+.pf-spot:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(7,9,12,.94))}
+.pf-cap{position:absolute;z-index:2;left:20px;right:20px;bottom:20px}
+.pf-cap em{display:inline-block;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;padding:4px 11px;border-radius:99px;background:var(--c);color:#06101c}
+.pf-cap strong{display:block;font:700 clamp(24px,2.6vw,34px)/1.15 Sora,Inter,sans-serif;margin:10px 0 6px}
+.pf-cap strong.in{animation:pfUp .5s ease-out}@keyframes pfUp{from{opacity:0;transform:translateY(16px)}}
+.pf-cap span{display:flex;align-items:center;gap:7px;color:#d5d9de;font-size:14px}.pf-cap span b{font-weight:600}.pf-cap svg{width:17px;height:17px;fill:none;stroke:var(--c);stroke-width:2}
+.pf-note,.pf-count{position:absolute;z-index:2;top:14px;font-size:11px;padding:4px 10px;border-radius:99px;background:rgba(7,9,12,.7)}.pf-note{left:14px}.pf-count{right:14px}
+.pf-spot i{position:absolute;z-index:3;left:0;bottom:0;height:4px;width:100%;background:var(--c);transform:scaleX(0);transform-origin:left}
+.pf-spot i.run{animation:pfRun 3.6s linear forwards}@keyframes pfRun{to{transform:scaleX(1)}}
+.pf-side:hover i.run{animation-play-state:paused}
+.pf-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pf-tabs button{padding:7px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:none;font-size:12.5px}
+.pf-tabs b{margin-left:4px;color:var(--c,#ff747b)}
+.pf-tabs button[aria-pressed="true"]{background:#fff;border-color:#fff;color:#0b0e12}.pf-tabs button[aria-pressed="true"] b{color:#0b0e12}
+.pf-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.pf-list li{transition:opacity .4s}.pf-list li.off{opacity:.3}
+.pf-list button{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.05);font-size:12.5px;transition:.25s}
+.pf-list i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pf-list button:hover{border-color:var(--c)}
+.pf-list button[aria-current="true"]{background:var(--c);border-color:var(--c);color:#06101c;font-weight:700;box-shadow:0 8px 20px -8px var(--c)}.pf-list button[aria-current="true"] i{background:#06101c;box-shadow:none}
+.pf-claim{margin:30px 0 16px;text-align:center;font-size:clamp(22px,2.6vw,32px)}.pf-claim span{color:#ff747b}
+.pf .pf-stats{grid-template-columns:repeat(4,1fr)}
+.pf .pf-stats>div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-bottom:4px solid var(--red)}
+.pf .pf-stats b{font-size:42px;background:none;color:#fff;-webkit-text-fill-color:#fff}
+@media(max-width:900px){.pf{padding:14px;border-radius:22px}.pf-main{grid-template-columns:1fr;gap:14px}.pf-globe{min-height:340px}.pf-spot{height:230px}.pf .pf-stats{grid-template-columns:1fr 1fr}.pf .pf-stats b{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.pf *{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* events: the hall */
+.lx{position:relative;overflow:hidden;border-radius:32px;padding:30px 30px 34px;color:#fff;background:radial-gradient(70% 45% at 50% 0,rgba(211,20,27,.35),transparent 70%),radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,#0b0e12;box-shadow:0 50px 90px -40px rgba(20,24,29,.8)}
+.lx button{font:inherit;color:inherit;cursor:pointer}
+.lx-beam{position:absolute;top:-60px;width:260px;height:640px;transform-origin:50% 0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.2),rgba(255,70,80,.05) 70%,transparent);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:lxSway 7s ease-in-out infinite alternate}
+.lx-beam.one{left:2%}.lx-beam.two{right:30%;animation-delay:-3.5s;animation-duration:9s}
+@keyframes lxSway{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+.lx-main{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:30px;align-items:center}
+.lx-screen{display:block;position:relative;width:100%;aspect-ratio:4/3;padding:0;overflow:hidden;border:8px solid #1b2028;border-radius:18px;background:#05070a;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 70px -6px rgba(211,20,27,.6);cursor:zoom-in!important;transition:transform .25s}
+.lx-screen img,.lx-screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lx-screen img{opacity:0}.lx-screen img.on{opacity:1}
+.lx-screen canvas{display:none}
+.lx-screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,rgba(0,0,0,.13) 3px 4px),linear-gradient(115deg,rgba(255,255,255,.1),transparent 35%)}
+.lx-flash{position:absolute;inset:0;z-index:2;background:#fff;opacity:0;pointer-events:none}.lx-flash.go{animation:lxFlash .5s ease-out}@keyframes lxFlash{0%{opacity:.75}}
+.lx-stand{width:45%;height:14px;margin:0 auto;background:linear-gradient(#2b323c,#10141a);clip-path:polygon(6% 0,94% 0,100% 100%,0 100%)}
+.lx-ticket{display:grid}
+.lx-ticket article{grid-area:1/1;padding:24px 26px;border-radius:20px;background:#fff;color:#14181d;opacity:0;visibility:hidden;transform:rotate(3deg) translateY(30px);transition:opacity .35s,transform .55s cubic-bezier(.2,1.3,.4,1),visibility .35s}
+.lx-ticket article.on{opacity:1;visibility:visible;transform:none}
+.lx-tag{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700}
+.lx-ticket h3{font-size:clamp(20px,2.1vw,26px);margin:12px 0 8px}.lx-ticket p{margin:0;color:#5d6670;font-size:14px}
+.lx-tear{position:relative;margin:18px -26px;border-top:2px dashed #cfd4db}
+.lx-tear:before,.lx-tear:after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#0f1216}.lx-tear:before{left:-11px}.lx-tear:after{right:-11px}
+.lx-logos{display:flex;gap:8px;margin-bottom:14px}.lx-logos span{width:72px;height:38px;display:grid;place-items:center;padding:5px;border:1px solid #e5e8ec;border-radius:9px}.lx-logos img{max-height:26px;max-width:100%;object-fit:contain}
+.lx-act{display:flex;flex-wrap:wrap;gap:10px}
+.lx .lx-zoom{padding:10px 18px;border-radius:99px;border:2px solid var(--red);background:none;color:var(--red);font-size:14px;font-weight:700}
+.lx-rail{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:34px;border-top:6px solid #2b323c;border-radius:4px}
+.lx-pass{display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;transform-origin:50% 0;animation:lxSwing 4s ease-in-out var(--d) infinite alternate}
+@keyframes lxSwing{from{transform:rotate(2.2deg)}to{transform:rotate(-2.2deg)}}
+.lx-strap{width:16px;height:34px;background:repeating-linear-gradient(135deg,#d3141b 0 6px,#8f0b11 6px 12px);transition:height .4s cubic-bezier(.2,1.5,.4,1)}
+.lx-strap:after{content:"";display:block;width:28px;height:10px;margin:0 -6px;position:relative;top:100%;transform:translateY(-6px);border-radius:4px;background:#aab3c0}
+.lx-card{position:relative;overflow:hidden;width:100%;max-width:220px;padding:12px;border-radius:14px;background:linear-gradient(160deg,#232a34,#151a21);border:1px solid rgba(255,255,255,.16);text-align:left;transition:box-shadow .3s,border-color .3s}
+.lx-card small{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;color:#ff747b;margin-bottom:8px}
+.lx-card img{width:100%;height:92px;object-fit:cover;object-position:top;border-radius:8px;filter:grayscale(.8) brightness(.8);transition:.3s}
+.lx-card b{display:block;margin:9px 0 7px;font:600 13.5px/1.3 Sora,Inter,sans-serif}
+.lx-code{display:block;height:18px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 9px,#fff 9px 12px,transparent 12px 14px);opacity:.55}
+.lx-scan{position:absolute;left:0;right:0;top:0;height:2px;background:#ff4a52;box-shadow:0 0 14px 4px rgba(255,74,82,.8);opacity:0}
+.lx-bar{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--red);transform:scaleX(0);transform-origin:left}
+.lx-pass:hover .lx-card img{filter:none}
+.lx-pass.on .lx-strap{height:52px}
+.lx-pass.on .lx-card{border-color:#ff4a52;box-shadow:0 18px 40px -12px rgba(211,20,27,.85)}.lx-pass.on img{filter:none}
+.lx-pass.on .lx-scan{animation:lxScan 1.1s ease-in-out 2}@keyframes lxScan{0%{top:0;opacity:1}100%{top:100%;opacity:1}}
+.lx-pass.on .lx-bar{animation:lxRun 6s linear forwards}@keyframes lxRun{to{transform:scaleX(1)}}
+.lx.hold .lx-bar,.lx.away .lx-bar{animation-play-state:paused!important}
+.lx.away .lx-beam,.lx.away .lx-pass{animation-play-state:paused}
+.lx-box{padding:0;border:0;border-radius:16px;background:#fff;width:fit-content;max-width:94vw;max-height:92vh}
+.lx-box::backdrop{background:rgba(8,10,13,.88)}.lx-box img{max-width:94vw;max-height:92vh}
+.lx .lx-box button{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:24px}
+@media(max-width:900px){.lx{padding:14px 14px 22px;border-radius:22px}.lx-main{grid-template-columns:1fr;gap:16px}.lx-screen{border-width:5px}.lx-ticket article{padding:20px}.lx-tear{margin:16px -20px}.lx-rail{grid-template-columns:1fr 1fr;gap:12px;row-gap:18px}.lx-pass{animation:none}.lx-strap,.lx-pass.on .lx-strap{height:18px}.lx-card img{height:70px}}
+@media(prefers-reduced-motion:reduce){.lx *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -804,28 +903,76 @@ html{scroll-padding-top:92px}
 
 <section class="alt" id="projects"><div class="wrap">
 <div class="sh"><h2>Project <span class="red">References</span></h2><p>Technology solutions delivered through our channel partners across healthcare, manufacturing, commercial and government sectors.</p></div>
-<div class="proj">
-<div class="pc"><h3 class="h1c">Healthcare &amp; Pharma</h3><ul><li>ESIC Hospital <span>– Pune</span></li><li>Cipla <span>– Goa</span></li></ul><img src="assets/hospital.jpg" alt="Hospital building"></div>
-<div class="pc"><h3 class="h2c">Manufacturing &amp; Industrial</h3><ul><li>Bharat Forge <span>– Pune</span></li><li>Seco Tools <span>– Pune</span></li><li>Continental Tyres <span>– Pune</span></li><li>Mahindra <span>– Pune</span></li><li>LAPP Cable <span>– Pithampur</span></li><li>BioUrja <span>– Pithampur</span></li><li>SAIL <span>– Durgapur</span></li></ul><img src="assets/factory.jpg" alt="Industrial plant"></div>
-<div class="pc"><h3 class="h3c">Commercial &amp; Government</h3><ul><li>Kopa Mall <span>– Pune</span></li><li>Onyx Commercial <span>– Pune</span></li><li>Sports Complex <span>– Gujarat</span></li><li>SIB – GST Building <span>– Bhavnagar</span></li><li>I&amp;AD <span>– Gandhinagar</span></li></ul><img src="assets/commercial.jpg" alt="Commercial building"></div>
+<div class="pf" id="pf">
+<div class="pf-main">
+<div class="pf-globe"><canvas id="pfMap" role="img" aria-label="3D map of India marking project cities: Pune, Goa, Pithampur, Durgapur, Bhavnagar and Gandhinagar"></canvas><p class="pf-hint">Tap a city to see its projects</p></div>
+<div class="pf-side">
+<div class="pf-spot" id="pfSpot">
+<img data-img="health" src="assets/hospital.jpg" alt="" loading="lazy">
+<img data-img="industry" src="assets/factory.jpg" alt="" loading="lazy">
+<img data-img="commercial" src="assets/commercial.jpg" alt="" loading="lazy">
+<small class="pf-note">Illustrative image</small><span class="pf-count" id="pfCount">01 / 14</span><div class="pf-cap"><em id="pfSec">Healthcare &amp; Pharma</em><strong id="pfName">ESIC Hospital</strong><span><svg><use href="#i-location"/></svg><b id="pfPlace">Pune</b></span></div><i id="pfBar"></i></div>
+<div class="pf-tabs">
+<button type="button" data-sector="" aria-pressed="true">All <b>14</b></button>
+<button type="button" class="health" data-sector="health" aria-pressed="false">Healthcare <b>2</b></button>
+<button type="button" class="industry" data-sector="industry" aria-pressed="false">Manufacturing <b>7</b></button>
+<button type="button" class="commercial" data-sector="commercial" aria-pressed="false">Commercial <b>5</b></button>
 </div>
-<div class="mapbox"><div class="map-stage"><img src="assets/map.jpg" alt="Map of India showing project locations"><i class="map-pulse pune" data-city="Pune"></i><i class="map-pulse indore" data-city="Indore"></i><i class="map-pulse bhavnagar" data-city="Bhavnagar"></i><i class="map-pulse gandhinagar" data-city="Gandhinagar"></i><i class="map-pulse durgapur" data-city="Durgapur"></i></div><div><h3>India’s Most Trusted Technology Partner</h3>
-<div class="stats">
+<ul class="pf-list">
+<li class="health"><button type="button" data-sector="health" data-city="pune" data-place="Pune" data-label="Healthcare &amp; Pharma"><i></i>ESIC Hospital</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pune" data-place="Pune" data-label="Manufacturing &amp; Industrial"><i></i>Bharat Forge</button></li>
+<li class="commercial"><button type="button" data-sector="commercial" data-city="pune" data-place="Pune" data-label="Commercial &amp; Government"><i></i>Kopa Mall</button></li>
+<li class="health"><button type="button" data-sector="health" data-city="goa" data-place="Goa" data-label="Healthcare &amp; Pharma"><i></i>Cipla</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pithampur" data-place="Pithampur" data-label="Manufacturing &amp; Industrial"><i></i>LAPP Cable</button></li>
+<li class="commercial"><button type="button" data-sector="commercial" data-city="bhavnagar" data-place="Bhavnagar" data-label="Commercial &amp; Government"><i></i>SIB – GST Building</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="durgapur" data-place="Durgapur" data-label="Manufacturing &amp; Industrial"><i></i>SAIL</button></li>
+<li class="commercial"><button type="button" data-sector="commercial" data-city="gandhinagar" data-place="Gandhinagar" data-label="Commercial &amp; Government"><i></i>I&amp;AD</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pune" data-place="Pune" data-label="Manufacturing &amp; Industrial"><i></i>Seco Tools</button></li>
+<li class="commercial"><button type="button" data-sector="commercial" data-city="pune" data-place="Pune" data-label="Commercial &amp; Government"><i></i>Onyx Commercial</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pune" data-place="Pune" data-label="Manufacturing &amp; Industrial"><i></i>Continental Tyres</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pithampur" data-place="Pithampur" data-label="Manufacturing &amp; Industrial"><i></i>BioUrja</button></li>
+<li class="commercial"><button type="button" data-sector="commercial" data-city="" data-place="Gujarat" data-label="Commercial &amp; Government"><i></i>Sports Complex</button></li>
+<li class="industry"><button type="button" data-sector="industry" data-city="pune" data-place="Pune" data-label="Manufacturing &amp; Industrial"><i></i>Mahindra</button></li>
+</ul></div></div>
+<h3 class="pf-claim">India’s Most Trusted <span>Technology Partner</span></h3>
+<div class="stats pf-stats">
 <div><b data-count="20" data-suffix="+">0+</b><span>Premium Brands</span></div>
 <div><b data-count="50" data-suffix="+">0+</b><span>Solution Products</span></div>
 <div><b data-count="100" data-suffix="+">0+</b><span>Pincodes</span></div>
 <div><b data-count="1000" data-suffix="+">0+</b><span>Channel Partners</span></div>
-</div></div></div>
+</div>
+</div>
 <p class="fine">References represent projects where ADR Controls solutions, products and/or technical support were delivered in association with channel partners. Scope of involvement may vary by project.</p>
 </div></section>
 
 <section id="events"><div class="wrap">
 <div class="sh"><h2>Events &amp; <span class="red">Training</span></h2><p>Industry engagements and technology showcases by the ADR Controls team.</p></div>
-<div class="ev">
-<div class="ec"><div class="ec-image"><img src="assets/event-security360.jpg" alt="Security 360 Pune ADR Controls event"></div><div class="ec-body"><span class="d">Security 360° – Pune</span><h3>Intelligent Security Beyond Surveillance</h3><p>Beyond Surveillance. Towards Intelligent Security. An engaging experience at Security 360° – Pune, organised by FSAI Pune Chapter, showcasing Vicon’s next-generation AI-powered edge analytics and tailored video solutions.</p><a class="btn ghost" href="https://www.linkedin.com/feed/update/urn:li:activity:7532064114656014337/" target="_blank" rel="noopener">View on LinkedIn →</a></div></div>
-<div class="ec"><div class="ec-image"><img src="assets/event-nbcs.jpg" alt="NBCS and Beyond ADR Controls event"></div><div class="ec-body"><span class="d">NBCS &amp; Beyond</span><h3>Connecting with Industry Leaders</h3><p>Connecting with industry leaders at NBCS &amp; Beyond – Data Centre Safety &amp; Security. ADR Controls participated in the FSAI seminar and engaged with leaders across fire and security.</p><a class="btn ghost" href="https://lnkd.in/p/dYQeZe8h" target="_blank" rel="noopener">View on LinkedIn →</a></div></div>
-<div class="ec"><div class="ec-image"><img src="assets/event-conclave.jpg" alt="NBCS 2026 Conclave ADR Controls"></div><div class="ec-body"><span class="d">NBCS 2026 Conclave</span><h3>FOCUS-Indore Chapter Conclave</h3><p>ADR Controls represented at the NBCS 2026 Conclave by FOCUS-Indore Chapter, connecting with industry partners and exploring new business opportunities.</p><a class="btn ghost" href="https://lnkd.in/p/dmxYpUcS" target="_blank" rel="noopener">View on LinkedIn →</a></div></div>
-<div class="ec"><div class="ec-image"><img src="assets/event-fsie.jpg" alt="FSIE 2026 ADR Controls"></div><div class="ec-body"><span class="d">FSIE 2026</span><h3>Three Industry Leaders, Three Power-Packed Days</h3><p>Showcasing world-class technology from Vicon Industries, Milestone Systems and Bosch at Fire and Security India Expo 2026.</p><a class="btn ghost" href="https://lnkd.in/p/dg-frY5F" target="_blank" rel="noopener">View on LinkedIn →</a></div></div>
+<div class="lx" id="lx">
+<i class="lx-beam one" aria-hidden="true"></i><i class="lx-beam two" aria-hidden="true"></i>
+<div class="lx-main">
+<div class="lx-screenwrap">
+<button type="button" class="lx-screen" aria-label="View full poster">
+<img src="assets/event-security360.jpg" alt="Security 360 Pune ADR Controls event" loading="lazy">
+<img src="assets/event-nbcs.jpg" alt="NBCS and Beyond ADR Controls event" loading="lazy">
+<img src="assets/event-conclave.jpg" alt="NBCS 2026 Conclave ADR Controls" loading="lazy">
+<img src="assets/event-fsie.jpg" alt="FSIE 2026 ADR Controls" loading="lazy">
+<canvas aria-hidden="true"></canvas><span class="lx-flash"></span></button>
+<div class="lx-stand" aria-hidden="true"></div>
+</div>
+<div class="lx-ticket">
+<article><span class="lx-tag">Security 360° – Pune</span><h3>Intelligent Security Beyond Surveillance</h3><p>Beyond Surveillance. Towards Intelligent Security. An engaging experience at Security 360° – Pune, organised by FSAI Pune Chapter, showcasing Vicon’s next-generation AI-powered edge analytics and tailored video solutions.</p><div class="lx-tear"></div><div class="lx-logos"><span><img src="assets/vicon.png" alt="Vicon"></span></div><div class="lx-act"><a class="btn" href="https://www.linkedin.com/feed/update/urn:li:activity:7532064114656014337/" target="_blank" rel="noopener">View on LinkedIn →</a><button type="button" class="lx-zoom">View full poster</button></div></article>
+<article><span class="lx-tag">NBCS &amp; Beyond</span><h3>Connecting with Industry Leaders</h3><p>Connecting with industry leaders at NBCS &amp; Beyond – Data Centre Safety &amp; Security. ADR Controls participated in the FSAI seminar and engaged with leaders across fire and security.</p><div class="lx-tear"></div><div class="lx-logos"><span><img src="assets/bosch.png" alt="Bosch"></span><span><img src="assets/milestone.png" alt="Milestone"></span></div><div class="lx-act"><a class="btn" href="https://lnkd.in/p/dYQeZe8h" target="_blank" rel="noopener">View on LinkedIn →</a><button type="button" class="lx-zoom">View full poster</button></div></article>
+<article><span class="lx-tag">NBCS 2026 Conclave</span><h3>FOCUS-Indore Chapter Conclave</h3><p>ADR Controls represented at the NBCS 2026 Conclave by FOCUS-Indore Chapter, connecting with industry partners and exploring new business opportunities.</p><div class="lx-tear"></div><div class="lx-logos"><span><img src="assets/bosch.png" alt="Bosch"></span></div><div class="lx-act"><a class="btn" href="https://lnkd.in/p/dmxYpUcS" target="_blank" rel="noopener">View on LinkedIn →</a><button type="button" class="lx-zoom">View full poster</button></div></article>
+<article><span class="lx-tag">FSIE 2026</span><h3>Three Industry Leaders, Three Power-Packed Days</h3><p>Showcasing world-class technology from Vicon Industries, Milestone Systems and Bosch at Fire and Security India Expo 2026.</p><div class="lx-tear"></div><div class="lx-logos"><span><img src="assets/vicon.png" alt="Vicon"></span><span><img src="assets/milestone.png" alt="Milestone"></span><span><img src="assets/bosch.png" alt="Bosch"></span></div><div class="lx-act"><a class="btn" href="https://lnkd.in/p/dg-frY5F" target="_blank" rel="noopener">View on LinkedIn →</a><button type="button" class="lx-zoom">View full poster</button></div></article>
+</div>
+</div>
+<div class="lx-rail">
+<button type="button" class="lx-pass" style="--d:-0.0s"><span class="lx-strap"></span><span class="lx-card"><small>EVENT PASS · 01</small><img src="assets/event-security360.jpg" alt="" loading="lazy"><b>Security 360°</b><span class="lx-code"></span><i class="lx-scan"></i><i class="lx-bar"></i></span></button>
+<button type="button" class="lx-pass" style="--d:-0.9s"><span class="lx-strap"></span><span class="lx-card"><small>EVENT PASS · 02</small><img src="assets/event-nbcs.jpg" alt="" loading="lazy"><b>NBCS &amp; Beyond</b><span class="lx-code"></span><i class="lx-scan"></i><i class="lx-bar"></i></span></button>
+<button type="button" class="lx-pass" style="--d:-1.8s"><span class="lx-strap"></span><span class="lx-card"><small>EVENT PASS · 03</small><img src="assets/event-conclave.jpg" alt="" loading="lazy"><b>NBCS 2026 Conclave</b><span class="lx-code"></span><i class="lx-scan"></i><i class="lx-bar"></i></span></button>
+<button type="button" class="lx-pass" style="--d:-2.7s"><span class="lx-strap"></span><span class="lx-card"><small>EVENT PASS · 04</small><img src="assets/event-fsie.jpg" alt="" loading="lazy"><b>FSIE 2026</b><span class="lx-code"></span><i class="lx-scan"></i><i class="lx-bar"></i></span></button>
+</div>
+<dialog class="lx-box" aria-label="Event poster"><button type="button" aria-label="Close">×</button><img alt=""></dialog>
 </div></div></section>
 
 <section class="contact" id="contact"><div class="wrap cg">
@@ -1267,6 +1414,112 @@ function run(root,items,show){
 const pw=document.getElementById('pw'),view=document.getElementById('pwView'),pl=[...pw.querySelectorAll('.pw-list>li')];
 pw.style.setProperty('--t','4s');
 run(pw,pl,i=>{view.className='pw-view s'+(i+1);document.getElementById('pwNo').textContent=String(i+1).padStart(2,'0');document.getElementById('pwName').textContent=pl[i].querySelector('b').textContent;document.getElementById('pwDesc').textContent=pl[i].querySelector('p').textContent});
+})();
+</script>
+<script>
+(()=>{
+const root=document.getElementById('pf'),$=id=>document.getElementById(id),$$=q=>[...root.querySelectorAll(q)];
+const items=$$('.pf-list button'),tabs=$$('.pf-tabs button'),imgs=$$('.pf-spot img');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={health:'#3b9bff',industry:'#ff4a52',commercial:'#35c775'};
+let list=items,cur=0,active=null,seen=false;
+function show(btn){
+ active=btn;const d=btn.dataset;
+ items.forEach(b=>b.setAttribute('aria-current',b===btn));
+ imgs.forEach(i=>i.classList.toggle('on',i.dataset.img===d.sector));
+ $('pfSpot').style.setProperty('--c',COL[d.sector]);
+ $('pfSec').textContent=d.label.replace('&amp;','&');$('pfPlace').textContent=d.place;
+ const n=$('pfName');n.textContent=btn.textContent;n.classList.remove('in');
+ cur=list.indexOf(btn);
+ $('pfCount').textContent=String(cur+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0');
+ const bar=$('pfBar');bar.classList.remove('run');void bar.offsetWidth;n.classList.add('in');
+ if(!still&&seen)bar.classList.add('run');
+ if(still)draw(0);
+}
+function filter(keep,sector){
+ list=items.filter(keep);
+ items.forEach(b=>b.parentElement.classList.toggle('off',!list.includes(b)));
+ tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.sector===sector));
+ show(list[0]);
+}
+tabs.forEach(t=>t.onclick=()=>{const k=t.dataset.sector;filter(b=>!k||b.dataset.sector===k,k)});
+items.forEach(b=>b.onclick=()=>show(b));
+const bySector=k=>filter(b=>b.dataset.sector===k,k),ORDER=['health','industry','commercial'];let turn=0;
+// step through the projects, then move on to the next sector
+$('pfBar').addEventListener('animationend',()=>{
+ if(cur+1<list.length)return show(list[cur+1]);
+ turn=(ORDER.indexOf(tabs.find(t=>t.getAttribute('aria-pressed')==='true')?.dataset.sector)+1)%ORDER.length;bySector(ORDER[turn]);
+});
+
+// 3D dot map, traced from assets/map.jpg
+const DOTS="21;15,16,17,18,19,20,21;15,16,17,18,19,20,21,22,23;14,15,16,17,18,19,20,21,22,23,24;15,16,17,18,19,20,21,22,23,24,25,26,28,29,30,31,32;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;17,18,19,20,21,22,23,24,25,26,27,28,29,30;18,19,20,21,22,23,24,25,26,27,28,29,30,31;19,20,21,22,23,24,25,26,27,28,29,30,31;19,20,21,22,23,24,25,26,27,28,29,30,31;18,19,20,21,22,23,24,25,26,27,28,29;18,19,20,21,22,23,24,25,26,27,28,29,30;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33;15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34;15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,66,67,68,69,70,71,72,73,74;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,65,66,67,68,69,70,71,72,73,74,75;11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,63,64,65,66,67,68,69,70,71,72,73,74,75;7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,53,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,52,53,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75;5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,52,53,54,61,62,63,64,65,66,67,68,69,70,71,72,73,74;5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,52,53,54,57,58,60,61,62,63,64,65,66,67,68,69,70,71;5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69;6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69;2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69;0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68;2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67;2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66;3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66;2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,64,65,66;3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,66;4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62;4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,60,61;5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50;7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49;11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48;11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34;13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32;16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;17,18,19,20,21,22,23,24,25,26,27,28,29,30,31;17,18,19,20,21,22,23,24,25,26,27,28,29,30;18,19,20,21,22,23,24,25,26,27,28,29,30;19,20,21,22,23,24,25,26,27,28,29,30;19,20,21,22,23,24,25,26,27,28,29,30,31;19,20,21,22,23,24,25,26,27,28,29,30;20,21,22,23,24,25,26,27,28,29;20,21,22,23,24,25,26,27,28;21,22,23,24,25,26,27,28;21,22,23,24,25,26;".split(';').flatMap((r,j)=>r?r.split(',').map(i=>[6+(j%2)*3+i*7,8+j*7]):[]);
+// key: name, x, y on the map image, beam height, label side
+const CITY={pune:['Pune',110,362,120,1],goa:['Goa',103,415,55,-1],pithampur:['Pithampur',212,298,92,1],durgapur:['Durgapur',357,281,80,1],bhavnagar:['Bhavnagar',64,304,58,-1],gandhinagar:['Gandhinagar',60,245,100,-1]};
+const c=$('pfMap'),g=c.getContext('2d');let W=0,H=0,S=1,OX=0,OY=0,yaw=0,mx=0,hits=[];
+const TILT=.72,CT=Math.cos(TILT),ST=Math.sin(TILT),F=1300;
+function P(x,y,h=0){const X=x-270,Z=y-285,cs=Math.cos(yaw),sn=Math.sin(yaw),a=X*cs-Z*sn,b=X*sn+Z*cs,k=F/(F-b*ST);return[OX+a*S*k,OY+(b*CT-h*ST)*S*k,k]}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);S=Math.min(W/540,H/470);OX=W/2+(W<500?8:14)*S;OY=H/2+22*S}
+const dot=(p,r,col)=>{g.beginPath();g.arc(p[0],p[1],r,0,7);g.fillStyle=col;g.fill()};
+const line=(pts,col,w)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=col;g.lineWidth=w;g.stroke()};
+function draw(ms){
+ const t=ms/1000,hot=active&&active.dataset.city,col=active?COL[active.dataset.sector]:'#ff4a52';
+ yaw=(still?0:Math.sin(t*.35)*.09)+mx*.16;
+ g.clearRect(0,0,W,H);hits=[];
+ const sweep=(t*1.1)%(Math.PI*2),pu=CITY.pune;
+ DOTS.forEach(([x,y])=>{
+  let a=(sweep-Math.atan2(y-pu[2],x-pu[1])+12.566)%6.283;const lit=still?0:Math.max(0,1-a/.6);
+  const p=P(x,y);dot(p,(1.5+lit*.9)*S*p[2],lit>0?`rgba(255,${Math.round(190-lit*110)},${Math.round(195-lit*110)},${.34+lit*.45})`:'rgba(170,185,205,.34)');
+ });
+ // arcs from Pune, each with a travelling spark
+ Object.entries(CITY).forEach(([k,v],i)=>{
+  if(k==='pune')return;
+  const reach=Math.hypot(v[1]-pu[1],v[2]-pu[2]),at=u=>P(pu[1]+(v[1]-pu[1])*u,pu[2]+(v[2]-pu[2])*u,Math.sin(Math.PI*u)*(30+reach*.35));
+  const on=k===hot;line(Array.from({length:31},(_,n)=>at(n/30)),on?col:'rgba(255,110,118,.4)',on?2.5:1.2);
+  if(!still){const u=(t*(on?.8:.4)+i*.17)%1;for(let n=0;n<7;n++){const q=u-n*.018;if(q>0)dot(at(q),(on?3.6:2.4)*(1-n/8),`rgba(255,235,236,${1-n/7})`)}}
+ });
+ // beams, back to front
+ Object.entries(CITY).sort((a,b)=>a[1][2]-b[1][2]).forEach(([k,v])=>{
+  const [name,x,y,h,side]=v,on=k===hot,tone=on?col:'#ff4a52',base=P(x,y),tip=P(x,y,h);
+  [0,.5].forEach(o=>{const u=still?.6:(t*.7+o)%1,r=(on?30:15)*(.2+u);
+   line(Array.from({length:33},(_,n)=>P(x+Math.cos(n/32*6.283)*r,y+Math.sin(n/32*6.283)*r)),`rgba(255,255,255,${(1-u)*(on?.9:.4)})`,on?2:1)});
+  const gr=g.createLinearGradient(0,base[1],0,tip[1]);gr.addColorStop(0,tone);gr.addColorStop(1,'rgba(255,255,255,.95)');
+  g.save();g.shadowColor=tone;g.shadowBlur=on?26:12;line([base,tip],gr,on?7:3.5);dot(base,(on?6:4)*S,tone);dot(tip,on?6:4,'#fff');g.restore();
+  g.font=`${on?700:600} ${W<500?10:12}px Sora,Inter,sans-serif`;g.textBaseline='middle';
+  const n=items.filter(b=>b.dataset.city===k).length,text=name+'  '+n,w=g.measureText(text).width+18,bh=on?28:23;
+  const lx=Math.max(2,Math.min(W-w-2,side<0?tip[0]-w-9:tip[0]+9)),ly=tip[1]-bh/2;
+  g.beginPath();g.roundRect(lx,ly,w,bh,8);g.fillStyle=on?tone:'rgba(14,18,24,.88)';g.fill();g.strokeStyle=on?'#fff':'rgba(255,255,255,.22)';g.lineWidth=1;g.stroke();
+  g.fillStyle=on?'#06101c':'#fff';g.fillText(text,lx+9,tip[1]+1);
+  hits.push([lx,ly,w,bh,k],[base[0]-16,base[1]-16,32,32,k]);
+ });
+}
+const hit=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return hits.find(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)};
+c.addEventListener('click',e=>{const h=hit(e);if(h)filter(b=>b.dataset.city===h[4],null)});
+c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.offsetX/W-.5;c.style.cursor=hit(e)?'pointer':''}});
+c.addEventListener('pointerleave',()=>mx=0);
+new ResizeObserver(()=>{size();draw(performance.now())}).observe(c);
+new IntersectionObserver(e=>{const was=seen;seen=e[0].isIntersecting;if(seen&&!was&&active)show(active)},{threshold:.15}).observe(root);
+size();bySector('health');draw(0);
+if(!still)(function loop(t){if(seen)draw(t);requestAnimationFrame(loop)})(0);
+})();
+</script>
+<script>
+(()=>{
+const root=document.getElementById('lx');if(!root)return;
+const $=q=>root.querySelector(q),$$=q=>[...root.querySelectorAll(q)];
+const screen=$('.lx-screen'),imgs=$$('.lx-screen img'),cv=$('.lx-screen canvas'),g=cv.getContext('2d'),flash=$('.lx-flash');
+const info=$$('.lx-ticket article'),passes=$$('.lx-pass'),box=$('.lx-box'),N=imgs.length;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=-1,raf=0;
+function sheet(img,w,h){const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;x.fillStyle='#05070a';x.fillRect(0,0,w,h);const k=Math.min(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*k,ih=img.naturalHeight*k;x.drawImage(img,(w-iw)/2,(h-ih)/2,iw,ih);return c}
+function wall(from,to){cancelAnimationFrame(raf);const w=cv.width=screen.clientWidth,h=cv.height=screen.clientHeight;if(!from.naturalWidth||!to.naturalWidth){cv.style.display='none';return}const A=sheet(from,w,h),B=sheet(to,w,h),C=8,R=6,tw=w/C,th=h/R,t0=performance.now();cv.style.display='block';(function step(t){const e=(t-t0)/1000;g.fillStyle='#05070a';g.fillRect(0,0,w,h);let busy=false;for(let i=0;i<C;i++)for(let j=0;j<R;j++){const p=Math.max(0,Math.min(1,(e-(i+j)*.055)/.45));if(p<1)busy=true;const s=Math.abs(Math.cos(p*Math.PI)),dw=tw*s;if(dw>.5)g.drawImage(p<.5?A:B,i*tw,j*th,tw,th,i*tw+(tw-dw)/2,j*th,dw,th)}if(busy)raf=requestAnimationFrame(step);else cv.style.display='none'})(t0)}
+function pick(n){const prev=cur;cur=(n+N)%N;imgs.forEach((m,i)=>m.classList.toggle('on',i===cur));info.forEach((a,i)=>a.classList.toggle('on',i===cur));passes.forEach(p=>{p.classList.remove('on');p.setAttribute('aria-pressed','false')});flash.classList.remove('go');void root.offsetWidth;passes[cur].classList.add('on');passes[cur].setAttribute('aria-pressed','true');if(prev>=0&&prev!==cur&&!still){flash.classList.add('go');wall(imgs[prev],imgs[cur])}}
+const zoom=()=>{const out=box.querySelector('img');out.src=imgs[cur].src;out.alt=imgs[cur].alt;box.showModal();root.classList.add('hold')};
+screen.onclick=zoom;$$('.lx-zoom').forEach(b=>b.onclick=zoom);passes.forEach((p,i)=>p.onclick=()=>pick(i));
+root.addEventListener('animationend',e=>{if(e.animationName==='lxRun')pick(cur+1)});
+box.querySelector('button').onclick=()=>box.close();box.onclick=e=>{if(e.target===box)box.close()};box.onclose=()=>root.classList.remove('hold');
+[screen,$('.lx-ticket')].forEach(el=>{el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')root.classList.add('hold')});el.addEventListener('pointerleave',()=>{if(!box.open)root.classList.remove('hold')})});
+if(!still){screen.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=screen.getBoundingClientRect();screen.style.transform=`perspective(1200px) rotateY(${((e.clientX-r.left)/r.width-.5)*8}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*6}deg)`});screen.addEventListener('pointerleave',()=>screen.style.transform='')}
+new IntersectionObserver(e=>root.classList.toggle('away',!e[0].isIntersecting),{threshold:.2}).observe(root);pick(0);
 })();
 </script>
 </body></html>
