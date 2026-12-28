@@ -746,6 +746,14 @@ html{scroll-padding-top:92px}
 @media(max-width:900px){.lx{padding:14px 14px 22px;border-radius:22px}.lx-main{grid-template-columns:1fr;gap:16px}.lx-screen{border-width:5px}.lx-ticket article{padding:20px}.lx-tear{margin:16px -20px}.lx-rail{grid-template-columns:1fr 1fr;gap:12px;row-gap:18px}.lx-pass{animation:none}.lx-strap,.lx-pass.on .lx-strap{height:18px}.lx-card img{height:70px}}
 @media(prefers-reduced-motion:reduce){.lx *{animation:none!important;transition:none!important}}
 </style>
+<style>
+#cq{max-height:38%;overflow-y:auto;flex-shrink:0}
+#cq button[aria-pressed="true"]{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+#cq button.qt-done{background:#14181d!important;color:#fff!important;border-color:#14181d!important}
+#cq button.qt-nav{border-style:dashed!important;opacity:.75}
+.qt-sum{white-space:pre-wrap;word-break:break-word;font:12px/1.5 Inter,system-ui,sans-serif;background:#fff;color:#14181d;border:1px solid #e3e6ea;border-radius:10px;padding:10px;margin:10px 0;max-height:220px;overflow:auto}
+.qt-send{display:inline-block;margin:0 6px 6px 0;padding:8px 13px;border:0;border-radius:999px;background:var(--red);color:#fff!important;font:700 12px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1001,6 +1009,181 @@ document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{bk=b.dataset.
 $('#mx').onclick=()=>$('#mb').classList.remove('on');$('#mb').onclick=e=>{if(e.target.id==='mb')$('#mb').classList.remove('on')};
 $('#bf').onsubmit=e=>{e.preventDefault();const f=e.target,b=`Request: ${bk}\nName: ${f.n.value}\nPhone: ${f.p.value}\nEmail: ${f.e.value}\nPreferred: ${f.d.value}\n\n${f.m.value}`;
 location.href=`mailto:${MAIL}?subject=${encodeURIComponent(bk+' – ADR Controls')}&body=${encodeURIComponent(b)}`;$('#mb').classList.remove('on');f.reset()};
+/* quick quotation questionnaire */
+const QT=(()=>{
+const NS='Not sure – please recommend',DONE='Done ✓',SYS=['Fire Alarm System','Public Address (PA)','CCTV System','Access Control (ACS)','Nurse Call System','Building Management (BMS)','Integrated PA & Talkback','Parking Management','Video Analytics','IoT Gateway Monitoring'];
+const YN=['Yes','No'],ATTACH=['Yes, I will attach it','No'];
+const has=(v,w)=>String(v||'').includes(w);
+function steps(a){
+ const s=[];let sec='Your details';
+ const add=(k,label,type,o={})=>s.push({k,label,type,sec,...o});
+ const one=(k,l,opts,o)=>add(k,l,'one',{opts,...o}),many=(k,l,opts,o)=>add(k,l,'many',{opts,...o}),qty=(k,l,o)=>add(k,l,'qty',o),text=(k,l,o)=>add(k,l,'text',o);
+ /* technical questions always offer "not sure" */
+ const t1=(k,l,opts,o)=>one(k,l,[...opts,NS],{free:1,...o}),tm=(k,l,opts,o)=>many(k,l,[...opts,NS],o),tq=(k,l,o)=>qty(k,l,{ns:1,...o});
+ text('name','Customer name',{q:'What is your name?',v:'name'});
+ text('company','Company',{q:'Which company or organisation are you with?',v:'company'});
+ text('mobile','Mobile',{q:'Your 10-digit mobile number?',v:'mobile'});
+ text('email','Email',{q:'Your email address?',v:'email'});
+ text('city','Project location',{q:'Which city is the project in?',v:'city'});
+ one('ptype','Project type',['Residential','Commercial','Industrial','Hospital','Government']);
+ one('boq','Existing BOQ',['Yes – I will attach it','No'],{q:'Do you already have a BOQ?'});
+ many('systems','Systems required',SYS,{q:'Which system are you looking for? Select one or more, then tap Done.'});
+ const pick=n=>has(a.systems,SYS[n]);
+ if(a.boq&&a.boq!=='Yes – I will attach it'){
+  if(pick(0)){sec=SYS[0];
+   t1('f_type','Type of system',['Conventional','Addressable']);
+   tq('f_smoke','Smoke detectors');tq('f_heat','Heat detectors');tq('f_mcp','Manual call points (MCPs)');tq('f_hoot','Hooters');tq('f_in','Input modules');tq('f_out','Output modules');tq('f_panel','Fire alarm panels');tq('f_loop','Loops');
+   t1('f_make','Preferred make',['Bosch','Siemens','Honeywell','Open']);}
+  if(pick(1)){sec=SYS[1];
+   t1('p_app','Application',['General PA','Emergency Evacuation','Both']);
+   tq('p_zone','Announcement zones');tq('p_ceil','Ceiling speakers');tq('p_wall','Wall-mounted speakers');tq('p_horn','Horn speakers');tq('p_mic','Paging microphones');
+   t1('p_fire','Fire alarm integration',YN);
+   t1('p_make','Preferred make',['Bosch','4EVAC','Open']);}
+  if(pick(2)){sec=SYS[2];
+   tq('c_dome','Dome cameras');tq('c_bul','Bullet cameras');tq('c_ptz','PTZ cameras');
+   t1('c_res','Camera resolution',['2MP','4MP','5MP','8MP']);
+   t1('c_days','Recording duration',['15 days','30 days','60 days','90 days']);
+   t1('c_fps','Recording frame rate',['15 FPS','25 FPS','30 FPS']);
+   t1('c_rec','Recording platform',['NVR','Server-based VMS']);
+   t1('c_make','Preferred camera make',['Honeywell','Vicon','Open']);
+   if(a.c_rec==='Server-based VMS'){t1('c_vms','Preferred VMS',['Milestone','Vicon','Open']);t1('c_raid','Storage redundancy',['RAID 5','RAID 6','None']);tq('c_cli','Client workstations');t1('c_wall','Video wall required',YN);}}
+  if(pick(3)){sec=SYS[3];
+   tq('a_door','Number of doors');
+   tm('a_auth','Authentication type',['Card','Fingerprint','Face','Mobile']);
+   t1('a_io','Entry and exit configuration',['Reader In–Reader Out','Reader In–Button Out']);
+   tm('a_dtype','Door type',['Glass','Wooden','Metal']);
+   tq('a_user','Number of users');
+   t1('a_soft','Centralised software required',YN);
+   t1('a_make','Preferred make',['Honeywell','HID','iDCube','Open']);}
+  if(pick(4)){sec=SYS[4];
+   tq('n_bed','Number of beds');tq('n_room','Patient rooms');tq('n_wc','Patient toilets');tq('n_stn','Nurse stations');
+   t1('n_type','Type of system',['Analog','IP Based','Wireless']);
+   t1('n_voice','Two-way voice communication',YN);t1('n_disp','Corridor display required',YN);t1('n_soft','Central reporting software',YN);
+   t1('n_pref','Solution preference',['Economy – ADRControls','Premium – Caretronic']);}
+  if(pick(5)){sec=SYS[5];
+   t1('b_app','Application',['Monitoring','Monitoring & Control']);
+   tm('b_eq','Equipment to integrate',['AHU','VRV','Pumps','Lifts','DG','Meters','Fans','Fire Alarm','STP']);
+   String(a.b_eq||'').split(', ').filter(e=>e&&e!==NS).forEach(e=>tq('b_n_'+e,e+' quantity'));
+   text('b_io','Total I/O points',{q:'Total I/O points? For example: DI 40, DO 20, AI 10, AO 4, SI 2',chips:['Not Known'],v:'any'});
+   t1('b_proto','Communication protocol',['Modbus','BACnet','Dry Contact','Unknown']);
+   t1('b_soft','Central monitoring software',YN);
+   t1('b_make','Preferred make',['Delta Loytec','Siemens','ADRControls','Open']);
+   one('b_sum','I/O summary available',ATTACH,{q:'Do you have an I/O summary to share?'});}
+  if(pick(6)){sec=SYS[6];
+   tq('t_tow','Number of towers');tq('t_floor','Floors per tower');tq('t_flat','Flats per floor');
+   const n=+a.t_tow*+a.t_floor*+a.t_flat;
+   tq('t_total','Total flats',{chips:n?[String(n)]:[]});
+   t1('t_talk','Two-way talkback required',YN);
+   tq('t_common','Common-area speakers',{chips:YN,q:'Common-area speakers? Choose Yes or No, or type the quantity.'});
+   t1('t_ann','Individual flat announcement',YN);t1('t_fire','Fire alarm integration',YN);}
+  if(pick(7)){sec=SYS[7];
+   tm('k_type','Type of solution',['Vehicle Counting','Slot Monitoring','Parking Guidance']);
+   tq('k_slot','Total parking slots');tq('k_floor','Parking floors');tq('k_in','Entry lanes');tq('k_out','Exit lanes');
+   t1('k_sens','Individual ultrasonic sensors',YN);tq('k_led','LED availability displays');t1('k_anpr','ANPR or boom barrier required',YN);t1('k_soft','Central monitoring software',YN);}
+  if(pick(8)){sec=SYS[8];
+   tm('v_use','Analytics required',['PPE detection','Face recognition','ANPR','Vehicle counting','People counting','Speed detection','Perimeter protection','Tailgating','Visual fire and smoke detection','Intrusion','Fall detection','Wrong-way detection','Occupancy monitoring','Object counting','Customised analytics']);
+   String(a.v_use||'').split(', ').filter(u=>u&&u!==NS).forEach(u=>tq('v_n_'+u,'Cameras for '+u));
+   one('v_cam','Existing cameras available',YN);
+   if(a.v_cam==='Yes')text('v_make','Existing camera and VMS make',{chips:['Not Known'],v:'any'});
+   t1('v_dep','Deployment preference',['Edge','Server','Cloud']);
+   if(a.v_dep!=='Cloud')t1('v_gpu','Existing GPU server',YN);
+   t1('v_alert','Alert and reporting required',YN);
+   one('v_vid','Sample video available',ATTACH,{q:'Can you share a sample video?'});}
+  if(pick(9)){sec=SYS[9];
+   tq('i_bld','Number of buildings or towers');
+   tm('i_eq','Equipment to monitor',['Pumps','Tanks','Lifts','DG','Fire Panel','Electrical Panels','STP']);
+   String(a.i_eq||'').split(', ').filter(e=>e&&e!==NS).forEach(e=>tq('i_n_'+e,e+' quantity'));
+   t1('i_fn','Functionality',['Monitoring','Monitoring & Control']);
+   tm('i_con','Connectivity',['LAN','Wi-Fi','4G']);
+   t1('i_proto','Communication protocol',['Modbus','BACnet','Dry Contact','Unknown']);
+   t1('i_dash','Dashboard required',['Web','Mobile','Both']);
+   t1('i_note','Remote fault notifications',YN);}
+ }
+ if(a.systems){sec='Commercial details';
+  one('scope','Required scope',['Supply Only','Supply & Commissioning Support','Complete Solution']);
+  one('pref','Preferred solution',['Economy','Standard','Premium']);
+  one('time','Procurement timeline',['Immediate','30 Days','90 Days','Later']);
+  one('stage','Project stage',['Budgeting','Designing','Tendering','Procurement']);
+  text('notes','Specific requirements',{q:'Any specific requirements? Type them, or tap one of these.',chips:['None','I will attach a file'],v:'any'});}
+ return s;
+}
+const checks={
+ name:v=>/^[A-Za-z][-'. A-Za-z]{1,59}$/.test(v)?v:null,
+ company:v=>v.length>1&&v.length<=80&&/[A-Za-z0-9]/.test(v)?v:null,
+ mobile:v=>{const p=v.replace(/[\s()-]/g,'').replace(/^\+91/,'');return /^[6-9]\d{9}$/.test(p)&&!/^(\d)\1{9}$/.test(p)?p:null},
+ email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)&&v.length<=120?v.toLowerCase():null,
+ city:v=>v.length>1&&v.length<=80&&/[A-Za-z]/.test(v)&&!/\d/.test(v)?v:null,
+ any:v=>v.length<=300?v:null};
+const errors={name:'Please enter your name using letters only.',company:'Please enter your company or organisation name.',mobile:'Please enter a valid 10-digit Indian mobile number.',email:'Please enter a valid email, such as name@company.com.',city:'Please enter the city name using letters only.',any:'Please keep this under 300 characters.'};
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let a={},done=[],sel=[],on=false;
+const current=()=>steps(a).find(s=>!(s.k in a));
+function buttons(st){
+ const box=$('#cq');box.innerHTML='';
+ const mk=(label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=fn;box.appendChild(b);return b};
+ let opts=st.opts||st.chips||[];
+ if(st.type==='qty')opts=[...opts,...(st.ns?[NS]:[])];
+ opts.forEach(o=>{
+  if(st.type!=='many')return mk(o,()=>ask(o));
+  const b=mk(o,()=>{
+   sel=o===NS?(sel.includes(NS)?[]:[NS]):sel.includes(o)?sel.filter(x=>x!==o):[...sel.filter(x=>x!==NS),o];
+   box.querySelectorAll('[aria-pressed]').forEach(el=>el.setAttribute('aria-pressed',sel.includes(el.textContent)));
+  });b.setAttribute('aria-pressed',sel.includes(o));
+ });
+ if(st.type==='many')mk(DONE,()=>ask(DONE),'qt-done');
+ if(done.length)mk('← Back',()=>ask('Back'),'qt-nav');
+ mk('Cancel',()=>ask('Cancel'),'qt-nav');
+}
+let lastSec='';
+function prompt(){
+ const st=current();if(!st)return finish();
+ sel=[];buttons(st);
+ const head=st.sec!==lastSec?`<b>${esc(st.sec)}</b><br>`:'';lastSec=st.sec;
+ let q=st.q||st.label+'?';
+ if(st.type==='qty'&&!st.q)q=st.label+'? Enter a quantity (0 if none).';
+ if(st.type==='many'&&!st.q)q+=' Select all that apply, then tap Done.';
+ return head+esc(q);
+}
+function summary(){
+ let out='ADR Controls – quick quotation request',sec='';
+ for(const s of steps(a)){if(!(s.k in a))continue;if(s.sec!==sec){sec=s.sec;out+='\n\n'+sec.toUpperCase()}out+='\n'+s.label+': '+a[s.k]}
+ return out;
+}
+function finish(){
+ on=false;const text=summary(),files=/attach/i.test(text);
+ main();
+ const sub=encodeURIComponent('Quotation request – '+a.company+' – '+a.city);
+ setTimeout(()=>{
+  const d=$('#cm').lastElementChild,c=d&&d.querySelector('.qt-copy');
+  if(c)c.onclick=()=>navigator.clipboard.writeText(text).then(()=>c.textContent='Copied',()=>c.textContent='Copy not available');
+  if(d)$('#cm').scrollTop=d.offsetTop-$('#cm').offsetTop-8;
+ },30);
+ return `Thank you, ${esc(a.name)}. Please check your requirement, then send it to our team.<pre class="qt-sum">${esc(text)}</pre>`+
+  `<a class="qt-send" href="https://wa.me/${TEL}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a>`+
+  `<a class="qt-send" href="mailto:${MAIL}?subject=${sub}&body=${encodeURIComponent(text)}">Send by email</a>`+
+  `<button type="button" class="qt-send qt-copy">Copy</button>`+
+  (files?'<br>Please attach your files to the email or WhatsApp message.':'')+
+  '<br><small>Our technical team will prepare a budgetary quotation. Final system sizing and technical compliance are verified before a firm quotation is issued.</small>';
+}
+function main(){chips(['Quick quotation','Solutions','Brands','Events','Support','In-house products','Send an enquiry'])}
+return{
+ get active(){return on},main,
+ start(){a={};done=[];on=true;lastSec='';return 'Let’s prepare your budgetary quotation. I will ask only about the systems you choose.<br>'+prompt()},
+ answer(q){
+  const v=q.trim(),low=v.toLowerCase(),st=current();
+  if(low==='cancel'){on=false;main();return 'Quotation cancelled. How else can I help?'}
+  if(low==='back'||low==='← back'){const k=done.pop();if(k)delete a[k];lastSec='';return prompt()}
+  let val=null;
+  if(st.type==='text'){val=(st.chips||[]).find(o=>o.toLowerCase()===low)||checks[st.v](v);if(val===null)return errors[st.v]}
+  else if(st.type==='qty'){val=[...(st.chips||[]),NS].find(o=>o.toLowerCase()===low)||(/^\d{1,6}$/.test(v)?String(+v):/^not sure$/.test(low)&&st.ns?NS:null);if(val===null)return 'Please enter a whole number, such as 12'+(st.ns?', or tap “'+NS+'”.':'.')}
+  else if(st.type==='one'){val=st.opts.find(o=>o.toLowerCase()===low)||(/^not sure$/.test(low)&&st.opts.includes(NS)?NS:null)||(st.free&&v.length>1&&v.length<=60&&!/^(yes|no)$/i.test(st.opts[0])?v:null);if(val===null)return 'Please choose one of the options below.'}
+  else{
+   if(v!==DONE&&low!=='done')sel=v.split(',').map(x=>st.opts.find(o=>o.toLowerCase()===x.trim().toLowerCase())).filter(Boolean);
+   if(!sel.length)return 'Please select at least one option, then tap Done.';
+   val=st.opts.filter(o=>sel.includes(o)).join(', ')}
+  a[st.k]=val;done.push(st.k);return prompt();
+ }};
+})();
 /* chatbot */
 const KB=[
 [/support|site visit|on.?site|online support|virtual|issue|problem/,'Support: Online Support gives you a free 2-day virtual session. On-Site Support is a paid site visit. <a href="#support">Book from the Support section</a>.'],
@@ -1024,7 +1207,9 @@ function say(t,c){const d=document.createElement('div');d.className='m '+c;d.inn
 function chips(a){$('#cq').innerHTML='';a.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>ask(x);$('#cq').appendChild(b)})}
 function reply(q){
  const l=q.toLowerCase();
+ if(QT.active)return QT.answer(q);
  if(flow){return lead_step(q)}
+ if(/quot|price|estimate|budget/.test(l))return QT.start();
  if(/enquir|quote|price|demo|requirement|contact|talk to|sales|send an enquiry/.test(l)){lead={};flow='name';return 'Happy to help. What is your name?'}
  if(l==='solutions')return 'We cover CCTV, Fire, PA, ACS, Video Analytics, Video Management, Talk Back, Nurse Call, BMS and Entrance Control. Which solution do you want to explore?';
  if(l==='brands')return 'Our OEM partners include Vicon, Honeywell, Bosch, Siemens, Axis, HID, VTiX, Milestone, Caretronic, Loytec, Advancis and ELKA. Which brand do you need?';
@@ -1065,7 +1250,7 @@ function lead_step(q){
  return `Thanks, ${lead.n}. I have your details.<br><a href="mailto:${MAIL}?subject=${encodeURIComponent('Website chat enquiry – ADR Controls')}&body=${encodeURIComponent(b)}">Send this enquiry by email</a> or <a href="https://wa.me/${TEL}?text=${encodeURIComponent(b)}" target="_blank" rel="noopener">continue on WhatsApp</a>. Follow our <a href="https://www.linkedin.com/company/adrcontrols/home/" target="_blank" rel="noopener">LinkedIn page</a>.`}
 function ask(q){say(q.replace(/</g,'&lt;'),'u');setTimeout(()=>say(reply(q),'b'),350)}
 $('#cf').onsubmit=e=>{e.preventDefault();const v=$('#ci').value.trim();if(v){$('#ci').value='';ask(v)}};
-function open_(o){$('#cb').classList.toggle('on',o);if(o&&!$('#cm').children.length){say("Hi! I’m the ADR Controls AI Assistant. How can I help you today?",'b');chips(['Solutions','Brands','Events','Support','In-house products','Send an enquiry'])}}
+function open_(o){$('#cb').classList.toggle('on',o);if(o&&!$('#cm').children.length){say("Hi! I’m the ADR Controls AI Assistant. How can I help you today?",'b');QT.main()}}
 $('#cbL').onclick=()=>open_(!$('#cb').classList.contains('on'));$('#cx').onclick=()=>open_(false);
 const mascot=document.getElementById('cbL');
 if(mascot&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
